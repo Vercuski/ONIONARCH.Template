@@ -1,4 +1,4 @@
-Check out <a href="https://scott.vercuski.com" target="_blank" rel="noopener noreferrer">https://scott.vercuski.com</a> for more projects and solution/software architecture knowledge.
+Check out [https://scott.vercuski.com](https://scott.vercuski.com) for more projects and solution/software architecture knowledge.
 
 # Onion Architecture Template
 
@@ -243,6 +243,91 @@ the next automatic tag is still based on the last stable version.
 
   The image also gets an `org.opencontainers.image.version` label.
 - Any other build can force a version with `-p:MinVerVersionOverride=1.4.0`.
+
+# Version Notes
+
+Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first tag; earlier work was
+never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
+classification for each automated release.
+
+## Unreleased (since v2.0.2)
+
+- **Tests:** large expansion of the test suite. New application tests (logging behavior, sample DTOs,
+  EF Core and Dapper sample handlers), persistence tests (EF Core contexts, Dapper repositories,
+  connection factories, registration, and the SQL Server, PostgreSQL, and MySQL providers), and
+  presentation tests (API controllers and `ResultExtensions`, the console `Worker`, and the Blazor
+  components via bUnit, plus a Web host integration test). Shared test support adds an in-memory
+  SQLite provider and a capturing logger.
+- **Coverage:** every `dotnet test` run now collects coverage with coverlet in OpenCover format, written
+  to `CoverageReports/` under the test project (configured by `coverage.runsettings`). The test project
+  references every production project directly so none is left out of the report.
+- **Template:** optional-feature exclusions in `template.json` now match the production projects.
+- **Tooling:** SonarQube analysis scripts updated.
+
+## v2.0.2 (2026-11-22) — patch
+
+- **Persistence:** `DatabaseProviderRegistry` builds its dictionary with an explicit
+  `StringComparer.OrdinalIgnoreCase` constructor (formatting only, no behavior change).
+- **Docs:** the Presentation.Web project is excluded from the DocFX API documentation.
+
+## v2.0.1 (2026-11-22) — patch
+
+- **Releases:** automatic SemVer tagging. After a successful build on `main`, the `Tag release` job has
+  Claude classify the commits since the last tag and push the new tag (see
+  [Cutting a release](#cutting-a-release)). The job runs through the Claude Code CLI and validates its
+  structured output.
+- **Versioning:** the `dotnet new` template package imports `source/Directory.Build.props` through
+  `template/Directory.Build.props`, so its package version matches the solution's.
+- **Fix:** the health check response write now honors `RequestAborted`, so it stops when the client
+  disconnects.
+- **Tests:** architecture tests use `.Count != 0` in place of `.Any()` (same behavior).
+
+## v2.0.0 (2026-10-25) — major
+
+The first tagged release. It covers the July–October 2026 rework of the template. Breaking changes
+from 1.x are marked **(breaking)**.
+
+- **Platform:** .NET 10 and current package versions throughout.
+- **CQRS:** MediatR replaced by an in-house dispatcher (`ISender`, `IQueryHandler<,>`,
+  `ICommandHandler<,>`, `IPipelineBehavior<,>`) **(breaking)**. Handlers return `Result<T>`, mapped to
+  HTTP responses by `ResultExtensions`. Handlers no longer log or catch exceptions; the centralized
+  `GlobalExceptionHandler` and a logging pipeline behavior handle that.
+- **Application layer:** decoupled from EF Core, Dapper, and raw SQL through abstractions (DbContext
+  interfaces, repository ports, `IUnitOfWork`). Architecture rules enforced with NetArchTest.
+- **Persistence:**
+  - Split into a provider-agnostic core plus `Persistence.SqlServer`, `Persistence.PostgreSql`, and
+    `Persistence.MySql`, registered through `DatabaseProviderRegistry` **(breaking)**.
+  - Query and command sides each choose their platform from `DatabasePlatformOptions`, and an
+    unregistered platform fails at startup.
+  - MySQL/MariaDB support via `Microting.EntityFrameworkCore.MySql` and MySqlConnector, with an
+    explicit `DatabasePlatform:MySqlServerVersion`.
+  - Bulk writes through `IBulkCommandDbContext` (EFCore.BulkExtensions plus EF Core
+    `ExecuteUpdate`/`ExecuteDelete`), with per-provider support reporting.
+- **Cross-cutting:** correlation ID middleware, accessor, and logging scope.
+- **Configuration:** `SwaggerOptions` removed (Scalar serves the OpenAPI document), and the
+  `appsettings.json` logging section renamed from `LogLevel` to `LoggingLevel` **(breaking)**.
+- **`dotnet new` template:** the solution doubles as the `onionarch` template, with options for hosts
+  (`--api`, `--web`, `--console`), `--database`, `--data-access`, `--samples`, `--tests`, `--docker`,
+  and `--quality-tooling`. It opens as a proper solution template in Visual Studio's New Project
+  dialog, and CI verifies a matrix of option combinations with `template/verify-template.sh`.
+- **Versioning:** MinVer calculates versions from git tags (minimum `2.0`). The version appears in
+  `/health`, the OpenAPI document, and startup logs.
+- **Documentation:** XML documentation comments across the codebase, with DocFX generating Markdown API
+  docs that CI publishes to Vercuski/RepoDocumentation.
+- **Tests:** NUnit upgraded, async assertion patterns, and in-memory SQLite bulk-operation tests.
+
+## 1.x (untagged, February 2024 – May 2026)
+
+The original template line, versioned before tags were introduced.
+
+- **2024:** initial Onion Architecture solution with Domain, Application, Infrastructure, Persistence,
+  and Presentation (Web, then API) layers. Separate CQRS command and query connections, a sample
+  entity and controller, Docker support, options records, health checks, and MassTransit/RabbitMQ
+  messaging. A Console host was added in October, and the solution moved to .NET 9 in November.
+- **2025:** RabbitMQ and FluentAssertions removed, Swagger replaced with Scalar, Dapper added alongside
+  EF Core for data access, SonarQube-driven cleanup, and regular NuGet updates.
+- **Early 2026:** upgraded to .NET 10 and C# 12 features.
+
 # Using as a `dotnet new` Template
 The solution in `source/` doubles as a `dotnet new` template (`source/.template.config/`), packaged by
 `template/Vercuski.OnionArch.Templates.csproj`. Installed templates also appear in Visual Studio's

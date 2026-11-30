@@ -147,6 +147,9 @@ coverage*.json
 coverage*.xml
 coverage*.info
 
+# OpenCover coverage output from the test project (see ONIONARCH.Tests.csproj)
+[Cc]overage[Rr]eports/
+
 # Visual Studio code coverage results
 *.coverage
 *.coveragexml

@@ -8,6 +8,17 @@
     <IsTestProject>true</IsTestProject>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!-- Code coverage: every `dotnet test` run collects coverage with coverlet.collector and writes it in
+         OpenCover format to CoverageReports/<run-guid>/coverage.opencover.xml under this project.
+         VSTestCollect / VSTestResultsDirectory are the MSBuild equivalents of `collect` and
+         `results-directory`; passing either on the command line still overrides these defaults.
+         The output format and exclusions live in coverage.runsettings. CoverageReports/ is git-ignored. -->
+    <RunSettingsFilePath>$(MSBuildProjectDirectory)/coverage.runsettings</RunSettingsFilePath>
+    <VSTestCollect>XPlat Code Coverage</VSTestCollect>
+    <VSTestResultsDirectory>$(MSBuildProjectDirectory)/CoverageReports</VSTestResultsDirectory>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- Needed for DefaultHttpContext/RequestDelegate (middleware unit tests) and for
          Microsoft.AspNetCore.Mvc.Testing's WebApplicationFactory (integration test). Added
@@ -20,13 +31,15 @@
   <ItemGroup>
     <PackageReference Include="FakeItEasy" Version="9.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.13" />
-    <!--#if (HasEfCore) -->
-    <!-- In-memory relational engine for the EF Core bulk-operation tests; runs real EFCore.BulkExtensions
-         and ExecuteUpdate/ExecuteDelete SQL without a database server. Test-only. Sqlite.Core plus an
-         explicit native bundle, because the bundle Microsoft.EntityFrameworkCore.Sqlite 10.0.10 pulls in
+    <!-- In-memory SQLite, so the EF Core and Dapper persistence tests run real SQL without a database
+         server. Test-only. The ADO.NET provider is unconditional because both data-access paths use it;
+         the native bundle is explicit because the one Microsoft.EntityFrameworkCore.Sqlite 10.0.10 pulls in
          (SQLitePCLRaw 2.1.11) is flagged by GHSA-2m69-gcr7-jv3q, which NU1903 turns into a build error. -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.13" />
     <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <!--#if (HasEfCore) -->
+    <!-- EF Core's SQLite provider, so the EF Core contexts and bulk operations run for real in tests. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="10.0.13" />
     <!-- EFCore.BulkExtensions adapter for SQLite, so the entity-list bulk operations run for real in tests. -->
     <PackageReference Include="EFCore.BulkExtensions.Sqlite" Version="10.0.1" />
     <!--#endif -->
@@ -43,14 +56,17 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <!--#if (HasWeb) -->
+    <!-- Renders the Blazor components in-process, so their event handlers can be unit tested. -->
+    <PackageReference Include="bunit" Version="2.15.2" />
+    <!--#endif -->
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="DomainTests\" />
-    <Folder Include="ApplicationTests\" />
-    <Folder Include="PresentationTests\" />
-  </ItemGroup>
-
+  <!-- Every production project is referenced directly (Directory.Build.props sets
+       DisableTransitiveProjectReferences, so nothing arrives transitively). coverlet only instruments
+       assemblies that land in this project's output folder, so a project missing from this list is
+       silently absent from the coverage report rather than reported at 0%. Keep it in step with
+       ONIONARCH.sln, including the template conditions. -->
   <ItemGroup>
     <ProjectReference Include="..\ONIONARCH.Application\ONIONARCH.Application.csproj" />
     <ProjectReference Include="..\ONIONARCH.Domain\ONIONARCH.Domain.csproj" />
@@ -70,6 +86,9 @@
     <!--#endif -->
     <!--#if (HasWeb) -->
     <ProjectReference Include="..\ONIONARCH.Presentation.Web\ONIONARCH.Presentation.Web.csproj" />
+    <!--#endif -->
+    <!--#if (HasConsole) -->
+    <ProjectReference Include="..\ONIONARCH.Presentation.Console\ONIONARCH.Presentation.Console.csproj" />
     <!--#endif -->
   </ItemGroup>
 

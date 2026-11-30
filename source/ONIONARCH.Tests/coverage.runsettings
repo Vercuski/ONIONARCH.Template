@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Test run settings for ONIONARCH.Tests, picked up automatically through RunSettingsFilePath in the
+  .csproj (dotnet test, Visual Studio and Rider). Configures coverlet.collector to emit OpenCover XML.
+  Output lands in CoverageReports/<run-guid>/coverage.opencover.xml (directory set by
+  VSTestResultsDirectory in the .csproj).
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>opencover</Format>
+          <!-- Production assemblies only; the test assembly is also marked [ExcludeFromCodeCoverage]. -->
+          <Include>[ONIONARCH.*]*</Include>
+          <Exclude>[ONIONARCH.Tests]*</Exclude>
+          <ExcludeByAttribute>Obsolete,GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+          <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
+          <SingleHit>false</SingleHit>
+          <UseSourceLink>false</UseSourceLink>
+          <SkipAutoProps>true</SkipAutoProps>
+          <DeterministicReport>false</DeterministicReport>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

@@ -11,9 +11,7 @@ using ONIONARCH.Domain.Entities;
 using ONIONARCH.Persistence;
 using ONIONARCH.Persistence.Contexts;
 using ONIONARCH.Persistence.Providers;
-//#if (HasDapper)
-using System.Data;
-//#endif
+using ONIONARCH.Tests.TestSupport;
 
 namespace ONIONARCH.Tests.PersistenceTests;
 
@@ -389,37 +387,4 @@ public class BulkCommandDbContextTests
     /// <returns>The new entity.</returns>
     private static SampleEntityDefinition Sample(string text, int number) =>
         new() { SampleString = text, SampleInt = number, SampleDecimal = number / 2m };
-
-    /// <summary>
-    /// Test <see cref="IDatabaseProvider"/> for SQLite. EFCore.BulkExtensions finds its SQLite adapter
-    /// from the EF Core provider in use, so the platform key can be anything.
-    /// </summary>
-    /// <param name="platform">The platform key to register under.</param>
-    /// <param name="supportsBulkOperations">The value to report for <see cref="IDatabaseProvider.SupportsBulkOperations"/>.</param>
-    private sealed class SqliteTestDatabaseProvider(string platform = SqliteTestDatabaseProvider.PlatformKey, bool supportsBulkOperations = true)
-        : IDatabaseProvider
-    {
-        /// <summary>The default platform key used in the test configuration.</summary>
-        public const string PlatformKey = "SQLite";
-
-        /// <inheritdoc />
-        public string Platform => platform;
-
-        /// <inheritdoc />
-        public bool SupportsBulkOperations => supportsBulkOperations;
-
-        /// <inheritdoc />
-        public void ConfigureEfCore(DbContextOptionsBuilder optionsBuilder, string connectionString)
-        {
-            optionsBuilder.UseSqlite(connectionString);
-        }
-//#if (HasDapper)
-
-        /// <inheritdoc />
-        public IDbConnection CreateConnection(string connectionString)
-        {
-            return new SqliteConnection(connectionString);
-        }
-//#endif
-    }
 }

@@ -292,6 +292,7 @@
         "**/*.user",
         "**/*.lock.json",
         "**/TestResults/**",
+        "**/CoverageReports/**",
         "ONIONARCH.sln"
       ],
       "modifiers": [
@@ -300,31 +301,36 @@
           "exclude": [
             "ONIONARCH.Presentation.API/**",
             "ONIONARCH.Tests/ArchitectureTests/PresentationArchitectureTests.cs",
-            "ONIONARCH.Tests/InfrastructureTests/*IntegrationTests.cs"
+            "ONIONARCH.Tests/InfrastructureTests/*IntegrationTests.cs",
+            "ONIONARCH.Tests/PresentationTests/Api/**"
           ]
         },
         {
           "condition": "(!HasWeb)",
           "exclude": [
-            "ONIONARCH.Presentation.Web/**"
+            "ONIONARCH.Presentation.Web/**",
+            "ONIONARCH.Tests/PresentationTests/Web/**"
           ]
         },
         {
           "condition": "(!HasConsole)",
           "exclude": [
-            "ONIONARCH.Presentation.Console/**"
+            "ONIONARCH.Presentation.Console/**",
+            "ONIONARCH.Tests/PresentationTests/ConsoleHost/**"
           ]
         },
         {
           "condition": "(!HasSqlServer)",
           "exclude": [
-            "ONIONARCH.Persistence.SqlServer/**"
+            "ONIONARCH.Persistence.SqlServer/**",
+            "ONIONARCH.Tests/PersistenceTests/SqlServerDatabaseProviderTests.cs"
           ]
         },
         {
           "condition": "(!HasPostgreSql)",
           "exclude": [
-            "ONIONARCH.Persistence.PostgreSql/**"
+            "ONIONARCH.Persistence.PostgreSql/**",
+            "ONIONARCH.Tests/PersistenceTests/PostgreSqlDatabaseProviderTests.cs"
           ]
         },
         {
@@ -365,7 +371,9 @@
             "ONIONARCH.Persistence/Contexts/**",
             "ONIONARCH.Persistence/Transactions/**",
             "ONIONARCH.Application/Contracts/Dtos/BulkUpdateSampleRequestDto.cs",
-            "ONIONARCH.Tests/PersistenceTests/BulkCommandDbContextTests.cs"
+            "ONIONARCH.Tests/PersistenceTests/BulkCommandDbContextTests.cs",
+            "ONIONARCH.Tests/PersistenceTests/EfCoreDbContextTests.cs",
+            "ONIONARCH.Tests/ApplicationTests/SampleEntityEFCoreHandlerTests.cs"
           ]
         },
         {
@@ -375,7 +383,10 @@
             "ONIONARCH.Application/Abstractions/Repositories/**",
             "ONIONARCH.Application/Actions/SampleEntityDapper/**",
             "ONIONARCH.Persistence/ConnectionFactory/**",
-            "ONIONARCH.Persistence/Repositories/**"
+            "ONIONARCH.Persistence/Repositories/**",
+            "ONIONARCH.Tests/PersistenceTests/DbConnectionFactoryTests.cs",
+            "ONIONARCH.Tests/PersistenceTests/SampleEntityDapperRepositoryTests.cs",
+            "ONIONARCH.Tests/ApplicationTests/SampleEntityDapperHandlerTests.cs"
           ]
         },
         {
@@ -387,7 +398,11 @@
             "ONIONARCH.Application/Contracts/Dtos/**",
             "ONIONARCH.Persistence/Repositories/SampleEntity*.cs",
             "ONIONARCH.Presentation.API/Controllers/SampleController.cs",
-            "ONIONARCH.Tests/PersistenceTests/BulkCommandDbContextTests.cs"
+            "ONIONARCH.Tests/PersistenceTests/BulkCommandDbContextTests.cs",
+            "ONIONARCH.Tests/PersistenceTests/EfCoreDbContextTests.cs",
+            "ONIONARCH.Tests/PersistenceTests/SampleEntityDapperRepositoryTests.cs",
+            "ONIONARCH.Tests/ApplicationTests/Sample*.cs",
+            "ONIONARCH.Tests/PresentationTests/Api/SampleControllerTests.cs"
           ]
         }
       ]

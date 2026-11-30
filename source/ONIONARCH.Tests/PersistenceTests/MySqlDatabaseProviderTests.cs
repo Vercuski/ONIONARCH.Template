@@ -81,6 +81,16 @@ public class MySqlDatabaseProviderTests
 
         Assert.That(configured?.ToString(), Is.EqualTo(serverVersion));
     }
+
+    /// <summary>
+    /// Verifies that entity-list bulk operations are reported as unsupported, since no EF Core 10
+    /// EFCore.BulkExtensions adapter exists for MySQL; the bulk port then fails fast instead of at the database.
+    /// </summary>
+    [Test]
+    public void MySqlProvider_Should_ReportBulkOperationsAsUnsupported()
+    {
+        Assert.That(RegisteredProvider("8.4.0-mysql").SupportsBulkOperations, Is.False);
+    }
 //#endif
 //#if (HasDapper)
 

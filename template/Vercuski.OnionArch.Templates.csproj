@@ -39,4 +39,15 @@
     <Compile Remove="**\*" />
   </ItemGroup>
 
+  <!--
+    Package the template as a plain {Major}.{Minor}.{Patch} version. MinVer gives untagged commits a
+    pre-release suffix (e.g. 2.0.3-alpha.0.2); this target runs after MinVer and drops it for the
+    .nupkg only, so the solution's assemblies keep the full MinVer version.
+  -->
+  <Target Name="StripPreReleaseFromPackageVersion" AfterTargets="MinVer">
+    <PropertyGroup>
+      <PackageVersion>$(MinVerMajor).$(MinVerMinor).$(MinVerPatch)</PackageVersion>
+    </PropertyGroup>
+  </Target>
+
 </Project>

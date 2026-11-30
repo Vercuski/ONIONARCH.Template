@@ -30,6 +30,8 @@
     <NoDefaultExcludes>true</NoDefaultExcludes>
     <!-- NU5128: no lib/ folder is expected for a content-only template package. -->
     <NoWarn>$(NoWarn);NU5128</NoWarn>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -37,6 +39,8 @@
              Exclude="..\source\**\bin\**;..\source\**\obj\**;..\source\**\.vs\**;..\source\**\*.user;..\source\**\TestResults\**;..\source\**\CoverageReports\**"
              PackagePath="content" />
     <Compile Remove="**\*" />
+    <None Include="..\README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="..\Documentation\Images\icon.png" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
   <!--

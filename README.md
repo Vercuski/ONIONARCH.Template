@@ -1,5 +1,7 @@
 Check out [https://scott.vercuski.com](https://scott.vercuski.com) for more projects and solution/software architecture knowledge.
 
+<img src="./Documentation/Images/icon.svg" alt="Onion Architecture Template icon" width="96" align="right" />
+
 # Onion Architecture Template
 
 ![Onion Softare Architecture](./Documentation/Images/OnionArchitecture.png)
@@ -262,6 +264,12 @@ classification for each automated release.
   to `CoverageReports/` under the test project (configured by `coverage.runsettings`). The test project
   references every production project directly so none is left out of the report.
 - **Template:** optional-feature exclusions in `template.json` now match the production projects.
+- **Packaging:** the template NuGet package now uses a plain `Major.Minor.Patch` version. MinVer's
+  pre-release suffix on untagged commits (e.g. `2.0.3-alpha.0.2`) is stripped from the `.nupkg` only;
+  the solution's assemblies keep the full MinVer version.
+- **Branding:** new template icon (`Documentation/Images/icon.svg`/`icon.png`). The NuGet package now
+  carries the icon and this README, and Visual Studio's New Project dialog shows the icon via
+  `ide.host.json`.
 - **Tooling:** SonarQube analysis scripts updated.
 
 ## v2.0.2 (2026-11-22) — patch

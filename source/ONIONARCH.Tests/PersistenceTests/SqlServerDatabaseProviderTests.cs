@@ -15,7 +15,7 @@ public class SqlServerDatabaseProviderTests
 {
     /// <summary>A syntactically valid connection string. No test opens a connection.</summary>
     private const string ConnectionString = "Server=localhost;Database=Sample;Trusted_Connection=True;TrustServerCertificate=True";
-    private static readonly string[] expected = new[] { "MSSQL" };
+    private static readonly string[] expected = ["MSSQL"];
 
     /// <summary>Verifies that registration adds the provider under the documented configuration key.</summary>
     [Test]

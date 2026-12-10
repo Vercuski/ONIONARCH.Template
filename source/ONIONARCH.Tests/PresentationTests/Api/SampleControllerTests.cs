@@ -27,10 +27,10 @@ public class SampleControllerTests
 
     /// <summary>The controller under test.</summary>
     private SampleController controller = null!;
-    private static readonly string[] expected = new[] { "a", "b" };
-    private static readonly int[] expectedArray = new[] { 0, 5 };
-    private static readonly int[] expectedArray0 = new[] { 1, 2, 3 };
-    private static readonly int[] expectedArray1 = new[] { 7, 8 };
+    private static readonly string[] expected = ["a", "b"];
+    private static readonly int[] expectedArray = [0, 5];
+    private static readonly int[] expectedArray0 = [1, 2, 3];
+    private static readonly int[] expectedArray1 = [7, 8];
 
     /// <summary>Creates the controller over a fresh stub sender.</summary>
     [SetUp]
@@ -118,10 +118,10 @@ public class SampleControllerTests
         using (Assert.EnterMultipleScope())
         {
             AssertOk(response, 1);
-            Assert.That(sender.Requests.Select(r => r.GetType()), Is.EqualTo(new[]
-            {
+            Assert.That(sender.Requests.Select(r => r.GetType()), Is.EqualTo(
+            [
                 typeof(GetSingleSampleEntityEFCoreRequest), typeof(DeleteSampleEntityEFCoreRequest)
-            }));
+            ]));
             Assert.That(sender.Single<DeleteSampleEntityEFCoreRequest>().Entity, Is.SameAs(entity));
         }
     }

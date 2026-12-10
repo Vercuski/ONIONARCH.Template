@@ -76,7 +76,7 @@ public class SampleDtoTests
         }
     }
 
-    private static readonly int[] expected = new[] { 1, 2, 3 };
+    private static readonly int[] expected = [1, 2, 3];
 
     //#if (HasEfCore)
 

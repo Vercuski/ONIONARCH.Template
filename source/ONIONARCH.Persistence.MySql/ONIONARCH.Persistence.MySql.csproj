@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -11,10 +11,10 @@
     <!--#if (HasEfCore) -->
     <!-- Community fork of Pomelo.EntityFrameworkCore.MySql tracking EF Core 10 (Pomelo has no EF Core 10
          release yet). Built on MySqlConnector, so EF Core and Dapper share one ADO.NET driver. -->
-    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="10.0.13" />
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasDapper) -->
-    <PackageReference Include="MySqlConnector" Version="2.6.2" />
+    <PackageReference Include="MySqlConnector" Version="3.0.0" />
     <!--#endif -->
   </ItemGroup>
 

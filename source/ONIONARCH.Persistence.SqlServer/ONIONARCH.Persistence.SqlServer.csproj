@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
@@ -9,13 +9,13 @@
 
   <ItemGroup>
     <!--#if (HasEfCore) -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
     <!-- Platform adapter for EFCore.BulkExtensions (entity-list operations of IBulkCommandDbContext). -->
-    <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="10.0.1" />
+    <PackageReference Include="EFCore.BulkExtensions.SqlServer" Version="11.0.0" />
     <!--#endif -->
     <!--#if (HasDapper) -->
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="8.0.0" />
     <!--#endif -->
   </ItemGroup>
 

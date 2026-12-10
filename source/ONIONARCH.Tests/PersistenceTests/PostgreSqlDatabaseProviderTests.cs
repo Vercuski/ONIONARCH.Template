@@ -15,7 +15,7 @@ public class PostgreSqlDatabaseProviderTests
 {
     /// <summary>A syntactically valid connection string. No test opens a connection.</summary>
     private const string ConnectionString = "Host=localhost;Database=Sample;Username=user;Password=pass";
-    private static readonly string[] expected = new[] { "PostgreSQL" };
+    private static readonly string[] expected = ["PostgreSQL"];
 
     /// <summary>Verifies that registration adds the provider under the documented configuration key.</summary>
     [Test]

@@ -24,7 +24,7 @@ public class SampleEntityDapperRepositoryTests
 
     /// <summary>The read-side repository under test.</summary>
     private SampleEntityDapperQueryRepository queryRepository = null!;
-    private static readonly int[] expected = new[] { 2 };
+    private static readonly int[] expected = [2];
 
     /// <summary>Creates a fresh in-memory database with the table the repositories expect.</summary>
     /// <returns>A task representing the asynchronous setup.</returns>

@@ -63,10 +63,10 @@ public class ComponentTests
         var pageEntries = logs.Entries.Where(e => e.Category == "Program").ToList();
         using (Assert.EnterMultipleScope())
         {
-            Assert.That(pageEntries.Select(e => e.Level), Is.EqualTo(new[]
-            {
+            Assert.That(pageEntries.Select(e => e.Level), Is.EqualTo(
+            [
                 LogLevel.Information, LogLevel.Warning, LogLevel.Error, LogLevel.Debug, LogLevel.Critical, LogLevel.Trace
-            }));
+            ]));
             Assert.That(pageEntries.Single(e => e.Level == LogLevel.Error).Exception, Is.TypeOf<DivideByZeroException>());
         }
     }

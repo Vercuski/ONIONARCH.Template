@@ -21,8 +21,8 @@ public class EfCoreDbContextTests
 
     /// <summary>The in-memory database's connection string.</summary>
     private string connectionString = null!;
-    private static readonly string[] expected = new[] { "b" };
-    private static readonly string[] expectedArray = new[] { "kept" };
+    private static readonly string[] expected = ["b"];
+    private static readonly string[] expectedArray = ["kept"];
 
     /// <summary>Creates a fresh in-memory database with the EF Core schema.</summary>
     /// <returns>A task representing the asynchronous setup.</returns>

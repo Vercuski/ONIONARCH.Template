@@ -252,7 +252,43 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased (since v2.0.2)
+## v3.0.0 (2026-12-10) — major
+
+Moves the solution, and every project the template generates, to .NET 11. Public types, HTTP
+contracts, the configuration schema, and the `dotnet new` template options are unchanged, but .NET 10
+is no longer supported **(breaking)**.
+
+- **Platform:** every project targets `net11.0`; `net10.0` is dropped rather than multi-targeted
+  **(breaking)**. Building needs the .NET 11 SDK, and running needs the .NET 11 runtime.
+- **Docker:** the API and Web Dockerfiles use the `aspnet:11.0` and `sdk:11.0` images.
+- **CI:** the Build, Documentation, and Template workflows set up .NET `11.0.x`.
+- **Dependencies:** major upgrades to EF Core 11 (`11.0.1`), Npgsql and its EF Core provider 11,
+  `Microting.EntityFrameworkCore.MySql` 11, EFCore.BulkExtensions 11, `Microsoft.Data.SqlClient` 8,
+  MySqlConnector 3, `Microsoft.OpenApi` 3, and `Scalar.AspNetCore` 3. The ASP.NET Core and
+  `Microsoft.Extensions` packages move to `11.0.1`, with minor updates to Dapper, MudBlazor,
+  `Microsoft.NET.Test.Sdk`, NUnit3TestAdapter, and coverlet.
+- **Packages:** `System.Security.Cryptography.Pkcs` is replaced by `Microsoft.Bcl.Cryptography`.
+- **Code:** `DatabaseProviderRegistry` builds its dictionary with the C# collection-expression
+  `[with(StringComparer.OrdinalIgnoreCase)]` syntax, which needs the .NET 11 compiler. The tests use
+  collection expressions as well.
+
+Upgrading from 2.x: install the .NET 11 SDK, change `TargetFramework` to `net11.0` in your projects,
+update the package references above, and move any Dockerfiles and CI images to `11.0`.
+
+## v2.0.5 (2026-11-30) — patch
+
+- **Branding:** new template icon (`Documentation/Images/icon.svg`/`icon.png`). The NuGet package now
+  carries the icon and this README, and Visual Studio's New Project dialog shows the icon via
+  `ide.host.json`.
+
+## v2.0.4 (2026-11-30) — patch
+
+- **Packaging:** the template NuGet package now uses a plain `Major.Minor.Patch` version. MinVer's
+  pre-release suffix on untagged commits (e.g. `2.0.3-alpha.0.2`) is stripped from the `.nupkg` only;
+  the solution's assemblies keep the full MinVer version.
+- **Docs:** release history added to this README.
+
+## v2.0.3 (2026-11-30) — patch
 
 - **Tests:** large expansion of the test suite. New application tests (logging behavior, sample DTOs,
   EF Core and Dapper sample handlers), persistence tests (EF Core contexts, Dapper repositories,
@@ -264,12 +300,6 @@ classification for each automated release.
   to `CoverageReports/` under the test project (configured by `coverage.runsettings`). The test project
   references every production project directly so none is left out of the report.
 - **Template:** optional-feature exclusions in `template.json` now match the production projects.
-- **Packaging:** the template NuGet package now uses a plain `Major.Minor.Patch` version. MinVer's
-  pre-release suffix on untagged commits (e.g. `2.0.3-alpha.0.2`) is stripped from the `.nupkg` only;
-  the solution's assemblies keep the full MinVer version.
-- **Branding:** new template icon (`Documentation/Images/icon.svg`/`icon.png`). The NuGet package now
-  carries the icon and this README, and Visual Studio's New Project dialog shows the icon via
-  `ide.host.json`.
 - **Tooling:** SonarQube analysis scripts updated.
 
 ## v2.0.2 (2026-11-22) — patch
@@ -398,7 +428,7 @@ API documentation is generated as Markdown from the XML documentation comments (
   directly: a `README.md` landing page (from `Documentation/DocFX/landing-page.md`) and one page per
   namespace and type under `api/`.
 - DocFX's Markdown output leaves `<see cref="..."/>` references unresolved, so
-  `Documentation/DocFX/PostProcess.cs` (a .NET 10 file-based app) turns them into links. It fails the
+  `Documentation/DocFX/PostProcess.cs` (a .NET 11 file-based app) turns them into links. It fails the
   build on any broken link or anchor, and DocFX runs with `--warningsAsErrors`, matching
   `TreatWarningsAsErrors` for code.
 - Publishing requires a `DOCS_REPO_TOKEN` secret: a fine-grained personal access token with

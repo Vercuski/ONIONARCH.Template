@@ -1,0 +1,88 @@
+<Project>
+  <!--
+    Central Package Management (https://learn.microsoft.com/nuget/consume-packages/central-package-management):
+    every package version in the solution is set here, once. Projects list the packages they use
+    without a version. To add a package, add a PackageVersion here and a PackageReference in the project.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Build">
+    <PackageVersion Include="MinVer" Version="8.0.0" />
+    <!--#if (IncludeDocker && (HasApi || HasWeb)) -->
+    <PackageVersion Include="Microsoft.VisualStudio.Azure.Containers.Tools.Targets" Version="1.23.0" />
+    <!--#endif -->
+  </ItemGroup>
+  <ItemGroup Label="Application and infrastructure">
+    <PackageVersion Include="Azure.Identity" Version="1.21.0" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
+  </ItemGroup>
+  <ItemGroup Label="Data access">
+    <!--#if (HasEfCore) -->
+    <PackageVersion Include="EFCore.BulkExtensions.Core" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasSqlServer) -->
+    <PackageVersion Include="EFCore.BulkExtensions.SqlServer" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasPostgreSql) -->
+    <PackageVersion Include="EFCore.BulkExtensions.PostgreSql" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasEfCore && HasMySql) -->
+    <PackageVersion Include="Microting.EntityFrameworkCore.MySql" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (HasDapper) -->
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasSqlServer) -->
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="8.0.0" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasPostgreSql) -->
+    <PackageVersion Include="Npgsql" Version="11.0.0" />
+    <!--#endif -->
+    <!--#if (HasDapper && HasMySql) -->
+    <PackageVersion Include="MySqlConnector" Version="3.0.0" />
+    <!--#endif -->
+  </ItemGroup>
+  <ItemGroup Label="Presentation">
+    <!--#if (HasApi) -->
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />
+    <!--#endif -->
+    <!--#if (HasApi || IncludeTests) -->
+    <PackageVersion Include="Microsoft.OpenApi" Version="3.11.1" />
+    <!--#endif -->
+    <!--#if (HasWeb) -->
+    <PackageVersion Include="MudBlazor" Version="9.15.0" />
+    <!--#endif -->
+    <!--#if (HasConsole) -->
+    <PackageVersion Include="Spectre.Console" Version="0.57.2" />
+    <PackageVersion Include="Spectre.Console.Cli" Version="0.57.2" />
+    <!--#endif -->
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <!--#if (IncludeTests) -->
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+    <PackageVersion Include="FakeItEasy" Version="9.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="NetArchTest.eNhancedEdition" Version="1.4.5" />
+    <PackageVersion Include="NUnit" Version="5.0.0" />
+    <PackageVersion Include="NUnit.Analyzers" Version="4.15.0" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="6.4.0" />
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.5" />
+    <!--#endif -->
+    <!--#if (IncludeTests && HasEfCore) -->
+    <PackageVersion Include="EFCore.BulkExtensions.Sqlite" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="11.0.1" />
+    <!--#endif -->
+    <!--#if (IncludeTests && HasWeb) -->
+    <PackageVersion Include="bunit" Version="2.15.2" />
+    <!--#endif -->
+  </ItemGroup>
+</Project>

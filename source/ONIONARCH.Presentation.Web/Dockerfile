@@ -17,7 +17,7 @@ ARG BUILD_CONFIGURATION=Release
 ARG APP_VERSION=
 ENV MinVerVersionOverride=${APP_VERSION}
 WORKDIR /src
-COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.props", "Directory.Packages.props", "./"]
 COPY ["ONIONARCH.Presentation.Web/ONIONARCH.Presentation.Web.csproj", "ONIONARCH.Presentation.Web/"]
 COPY ["ONIONARCH.Application/ONIONARCH.Application.csproj", "ONIONARCH.Application/"]
 COPY ["ONIONARCH.Domain/ONIONARCH.Domain.csproj", "ONIONARCH.Domain/"]

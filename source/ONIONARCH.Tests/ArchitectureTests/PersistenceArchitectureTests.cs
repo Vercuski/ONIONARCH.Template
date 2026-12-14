@@ -105,7 +105,7 @@ public class PersistenceArchitectureTests
             .GetResult();
 
         Assert.That(result.IsSuccessful, Is.True,
-            $"{providerAssembly.GetName().Name} has forbidden dependencies: {string.Join(", ", result.FailingTypeNames ?? [])}");
+            $"{providerAssembly.GetName().Name} has forbidden dependencies: {string.Join(", ", result.FailingTypes.Select(type => type.FullName))}");
     }
 
     /// <summary>
@@ -142,7 +142,7 @@ public class PersistenceArchitectureTests
             .GetResult();
 
         Assert.That(result.IsSuccessful, Is.True,
-            $"Provider types must be internal and sealed: {string.Join(", ", result.FailingTypeNames ?? [])}");
+            $"Provider types must be internal and sealed: {string.Join(", ", result.FailingTypes.Select(type => type.FullName))}");
     }
 
 //#if (HasMySql)

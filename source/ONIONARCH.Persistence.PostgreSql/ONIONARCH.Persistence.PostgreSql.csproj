@@ -9,12 +9,12 @@
 
   <ItemGroup>
     <!--#if (HasEfCore) -->
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <!-- Platform adapter for EFCore.BulkExtensions (entity-list operations of IBulkCommandDbContext). -->
-    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" Version="11.0.0" />
+    <PackageReference Include="EFCore.BulkExtensions.PostgreSql" />
     <!--#endif -->
     <!--#if (HasDapper) -->
-    <PackageReference Include="Npgsql" Version="11.0.0" />
+    <PackageReference Include="Npgsql" />
     <!--#endif -->
   </ItemGroup>
 

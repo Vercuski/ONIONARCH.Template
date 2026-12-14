@@ -156,7 +156,7 @@ await bulk.UpdateWhereAsync<Order>(
     10.0.10 references, which GHSA-2m69-gcr7-jv3q flags)
   - FakeItEasy
   - Microsoft.NET.Test.Sdk
-  - NetArchTest.Rules
+  - NetArchTest.eNhancedEdition
   - NUnit
   - NUnit.Analyzers
   - NUnit3TestAdapter
@@ -169,6 +169,9 @@ numbers to edit in any project file. The configuration lives in `source/Director
 every project gets the same version. The `dotnet new` template package
 (`template/Vercuski.OnionArch.Templates.csproj`) imports the same file through
 `template/Directory.Build.props`, so the template's package version matches the solution's.
+
+Package versions are also set in one place: `source/Directory.Packages.props` (Central Package
+Management). Projects list the packages they use without a version.
 
 | Git state | Version |
 |---|---|

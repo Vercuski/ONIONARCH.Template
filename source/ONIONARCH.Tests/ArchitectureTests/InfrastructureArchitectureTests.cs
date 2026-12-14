@@ -37,12 +37,12 @@ public class InfrastructureArchitectureTests
             ])
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Infrastructure Types Referencing Other Layers:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);

@@ -252,6 +252,19 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v3.0.2 (2026-12-14) — patch
+
+- **Dependencies:** `Microting.EntityFrameworkCore.MySql` 11.0.0 → 11.0.1 and `Scalar.AspNetCore`
+  3.4.4 → 3.5.0.
+
+## v3.0.1 (2026-12-14) — patch
+
+- **Template package:** `Vercuski.OnionArch.Templates.csproj` now targets `net11.0`, matching the
+  rest of the solution (it was still on `net10.0` in v3.0.0).
+- **Docker:** `.dockerignore` excludes `**/.sonarqube`, so SonarQube analysis output stays out of the
+  build context.
+- **Docs:** .NET 11 upgrade and v3.0.0 release notes added to this README.
+
 ## v3.0.0 (2026-12-10) — major
 
 Moves the solution, and every project the template generates, to .NET 11. Public types, HTTP

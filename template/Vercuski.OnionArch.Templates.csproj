@@ -15,7 +15,7 @@
     <PackageId>Vercuski.OnionArch.Templates</PackageId>
     <Title>Onion Architecture Solution Template</Title>
     <Authors>Scott Vercuski</Authors>
-    <Description>A .NET 10 Onion Architecture solution template with a CQRS dispatcher, EF Core and Dapper persistence paths, pluggable database providers (SQL Server, PostgreSQL, MySQL/MariaDB), and architecture fitness tests.</Description>
+    <Description>A .NET 11 Onion Architecture solution template with a CQRS dispatcher, EF Core and Dapper persistence paths, pluggable database providers (SQL Server, PostgreSQL, MySQL/MariaDB), and architecture fitness tests.</Description>
     <PackageTags>dotnet-new;templates;onion-architecture;clean-architecture;cqrs</PackageTags>
     <PackageProjectUrl>https://github.com/Vercuski/ONIONARCH.Template</PackageProjectUrl>
     <RepositoryUrl>https://github.com/Vercuski/ONIONARCH.Template</RepositoryUrl>

@@ -255,6 +255,33 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v3.1.0 (2026-12-14) — minor
+
+Adds opt-in [Aspire](https://aspire.dev) support. The new option is off by default, and with it off the
+generated output is the same as v3.0.3. No existing template option, public type, HTTP contract, or
+configuration key was removed or renamed.
+
+- **Template:** new `IncludeAspire` option (`--aspire`, bool, default `false`). When it is on, the
+  generated solution gets two more projects, and the API, Web, and Console hosts and their Dockerfiles
+  are wired up to them. See [Running with Aspire](#running-with-aspire).
+- **AppHost:** new `ONIONARCH.AppHost` project. It starts the database containers (SQL Server,
+  PostgreSQL, and/or MySQL 8.4, depending on `--database`, with data volumes) and every generated host
+  together, with the Aspire dashboard. `DatabasePlatform` in its `appsettings.json` picks each CQRS
+  side's platform and is passed on to the hosts. When both sides use the same platform, they share
+  one database. The AppHost is for local development and needs Docker; nothing else depends on it.
+- **ServiceDefaults:** new `ONIONARCH.ServiceDefaults` project with a public `AddServiceDefaults()`
+  (OpenTelemetry logs, traces, and metrics; service discovery; standard resilience for
+  `IHttpClientFactory` clients) and `MapAliveEndpoint()`. Telemetry is exported over OTLP only when
+  `OTEL_EXPORTER_OTLP_ENDPOINT` is set.
+- **Health:** the web hosts map `/alive`, a liveness endpoint that runs no checks. The AppHost waits
+  on it rather than `/health`, because the sample `SimpleHealthCheck` reports a random status.
+- **Dependencies:** Aspire hosting packages 17.0.1, `Microsoft.Extensions.Http.Resilience` and
+  `Microsoft.Extensions.ServiceDiscovery` 11.1.0, and OpenTelemetry 1.21/1.22 are added to
+  `Directory.Packages.props`. They are included only when `--aspire` is on.
+- **Tests and CI:** `ServiceDefaultsTests` for the API and Web hosts. The Template workflow builds and
+  tests a generated solution with `--aspire` and starts its AppHost in Docker with
+  `template/smoke-aspire.sh`.
+
 ## v3.0.3 (2026-12-14) — patch
 
 Build, dependency, and test housekeeping. Public types, HTTP contracts, the configuration schema, and

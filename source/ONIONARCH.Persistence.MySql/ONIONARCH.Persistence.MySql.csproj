@@ -11,7 +11,7 @@
     <!--#if (HasEfCore) -->
     <!-- Community fork of Pomelo.EntityFrameworkCore.MySql tracking EF Core 10 (Pomelo has no EF Core 10
          release yet). Built on MySqlConnector, so EF Core and Dapper share one ADO.NET driver. -->
-    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.0" />
+    <PackageReference Include="Microting.EntityFrameworkCore.MySql" Version="11.0.1" />
     <!--#endif -->
     <!--#if (HasDapper) -->
     <PackageReference Include="MySqlConnector" Version="3.0.0" />

@@ -14,6 +14,9 @@ using ONIONARCH.Persistence.PostgreSql;
 //#if (HasSqlServer)
 using ONIONARCH.Persistence.SqlServer;
 //#endif
+//#if (IncludeAspire)
+using ONIONARCH.ServiceDefaults;
+//#endif
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -47,6 +50,10 @@ builder.AddPersistenceRegistrations(providers =>
 //#endif
 });
 builder.AddInfrastructureRegistration();
+//#if (IncludeAspire)
+// After AddInfrastructureRegistration(), which clears the logging providers registered before it.
+builder.AddServiceDefaults();
+//#endif
 
 builder.Services.AddEndpointsApiExplorer();
 
@@ -64,5 +71,8 @@ app.UseCorrelationIdMiddleware();
 app.UseExceptionHandler();
 app.MapControllers();
 app.AddInfrastructureApplicationRegistration();
+//#if (IncludeAspire)
+app.MapAliveEndpoint();
+//#endif
 app.UseHttpsRedirection();
 await app.RunAsync();

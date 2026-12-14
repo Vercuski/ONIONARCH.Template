@@ -36,6 +36,10 @@
     "IncludeSamples": {
       "longName": "samples",
       "shortName": ""
+    },
+    "IncludeAspire": {
+      "longName": "aspire",
+      "shortName": ""
     }
   }
 }

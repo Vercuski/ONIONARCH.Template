@@ -38,7 +38,10 @@
     "5BBAEE2F-B06C-4776-B01F-5DE1AF9E0642",
     "70FEBD2C-0F61-4732-9F1B-E3B477C35C32",
     "45af9237-3f7f-4a82-ac07-088edd2577e9",
-    "201d387b-5ed9-4b0c-bf03-3ca7ec5d352a"
+    "201d387b-5ed9-4b0c-bf03-3ca7ec5d352a",
+    "3f8d1c64-2b7a-4e19-8c55-d1a4b0e6f327",
+    "A6C2E9B1-7D34-4F58-9E0B-62F1C8D7A345",
+    "D94B7F02-1C6E-4A83-B5D7-0E3A9C5F8126"
   ],
   "symbols": {
     "HostIdentifier": {
@@ -139,6 +142,67 @@
       "defaultValue": "false",
       "displayName": "SonarQube / coverage tooling",
       "description": "Include SonarqubeAnalysis.bat and coverConfig.xml."
+    },
+    "IncludeAspire": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Aspire",
+      "description": "Include an Aspire AppHost, which starts a database container and the hosts together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
+    },
+    "AppHostHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 17000,
+        "high": 17300
+      },
+      "replaces": "17239"
+    },
+    "AppHostHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 15000,
+        "high": 15300
+      },
+      "replaces": "15106"
+    },
+    "AppHostOtlpHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 21000,
+        "high": 21300
+      },
+      "replaces": "21269"
+    },
+    "AppHostOtlpHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 19000,
+        "high": 19300
+      },
+      "replaces": "19236"
+    },
+    "AppHostResourceHttpsPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 22000,
+        "high": 22300
+      },
+      "replaces": "22021"
+    },
+    "AppHostResourceHttpPort": {
+      "type": "generated",
+      "generator": "port",
+      "parameters": {
+        "low": 20000,
+        "high": 20300
+      },
+      "replaces": "20079"
     },
     "HasApi": {
       "type": "computed",
@@ -358,6 +422,14 @@
           "exclude": [
             "SonarqubeAnalysis.bat",
             "coverConfig.xml"
+          ]
+        },
+        {
+          "condition": "(!IncludeAspire)",
+          "exclude": [
+            "ONIONARCH.AppHost/**",
+            "ONIONARCH.ServiceDefaults/**",
+            "ONIONARCH.Tests/PresentationTests/*/ServiceDefaultsTests.cs"
           ]
         },
         {

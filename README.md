@@ -425,10 +425,39 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--samples` | bool | `true` | The `SampleEntity` slice: entity, actions for each included path, DTOs, Dapper repositories, `SampleController` |
 | `--tests` | bool | `true` | The test project |
 | `--docker` | bool | `true` | Dockerfiles, `.dockerignore`, container launch profiles and tooling |
+| `--aspire` | bool | `false` | Aspire AppHost and ServiceDefaults projects, see [Running with Aspire](#running-with-aspire) |
 | `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
 provider set and leaves the per-side choice to `appsettings.json`.
+
+## Running with Aspire
+`--aspire true` adds two projects:
+
+- **AppHost** starts the database in a container and every host in the solution with one command, and shows
+  their logs, traces and metrics in the [Aspire](https://aspire.dev) dashboard. It is for local development and needs Docker;
+  each host still runs, tests and deploys without it.
+- **ServiceDefaults** adds OpenTelemetry to each host, service discovery and resilience for clients created by
+  `IHttpClientFactory`, and an `/alive` liveness endpoint for the web hosts. Telemetry is exported only when
+  `OTEL_EXPORTER_OTLP_ENDPOINT` is set. The AppHost sets it; in production you can point it at any OTLP collector.
+
+```
+dotnet new onionarch -n Acme.Orders --web true --aspire true
+dotnet run --project Acme.Orders/Acme.Orders.AppHost
+```
+
+The API and Web hosts use HTTPS, so trust the development certificate once (`dotnet dev-certs https --trust`).
+
+`DatabasePlatform` in the AppHost's `appsettings.json` picks the platform of each CQRS side and overrides the
+hosts' own setting. With `--database All`, the two sides can use different platforms, and only the servers in use
+are started. Data is kept in Docker volumes between runs.
+
+The database starts empty: create the tables yourself, for example with EF Core migrations. The server's port and
+password are generated; copy the connection string from a host's environment variables in the dashboard
+(`ConnectionStrings__CommandDbConnection`).
+
+The AppHost checks the web hosts on `/alive`, because the sample `SimpleHealthCheck` behind `/health` reports a
+random status. Switch to `/health` in `AppHost.cs` once you have replaced that check.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment
@@ -449,6 +478,8 @@ provider set and leaves the per-side choice to `appsettings.json`.
   has valid JSON and database settings that match the generated providers, and that its `.sln`
   matches the projects on disk. The `Template` workflow runs it across a matrix of combinations;
   its all-on case also fails if the template solution drifts from `source/ONIONARCH.sln`.
+- `template/smoke-aspire.sh` generates a solution with `--aspire true`, starts its AppHost in Docker, and checks
+  that every host becomes healthy and that its telemetry reaches the dashboard.
 
 # Documentation
 

@@ -23,6 +23,9 @@ COPY ["ONIONARCH.Application/ONIONARCH.Application.csproj", "ONIONARCH.Applicati
 COPY ["ONIONARCH.Domain/ONIONARCH.Domain.csproj", "ONIONARCH.Domain/"]
 COPY ["ONIONARCH.Infrastructure/ONIONARCH.Infrastructure.csproj", "ONIONARCH.Infrastructure/"]
 COPY ["ONIONARCH.Persistence/ONIONARCH.Persistence.csproj", "ONIONARCH.Persistence/"]
+#if (IncludeAspire)
+COPY ["ONIONARCH.ServiceDefaults/ONIONARCH.ServiceDefaults.csproj", "ONIONARCH.ServiceDefaults/"]
+#endif
 #if (HasSqlServer)
 COPY ["ONIONARCH.Persistence.SqlServer/ONIONARCH.Persistence.SqlServer.csproj", "ONIONARCH.Persistence.SqlServer/"]
 #endif

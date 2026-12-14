@@ -27,12 +27,12 @@ public class DomainArchitectureTests
             .BeSealed()
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Failing Entity Types:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);
@@ -63,12 +63,12 @@ public class DomainArchitectureTests
             ])
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Failing Reference Types:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);
@@ -95,12 +95,12 @@ public class DomainArchitectureTests
             .BeSealed()
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Failing Options Types:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);

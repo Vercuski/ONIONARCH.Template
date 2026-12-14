@@ -156,7 +156,7 @@ await bulk.UpdateWhereAsync<Order>(
     10.0.10 references, which GHSA-2m69-gcr7-jv3q flags)
   - FakeItEasy
   - Microsoft.NET.Test.Sdk
-  - NetArchTest.Rules
+  - NetArchTest.eNhancedEdition
   - NUnit
   - NUnit.Analyzers
   - NUnit3TestAdapter

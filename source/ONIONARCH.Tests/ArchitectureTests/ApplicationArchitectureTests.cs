@@ -34,12 +34,12 @@ public class ApplicationArchitectureTests
             .BeSealed()
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Failing Entity Types:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);
@@ -67,12 +67,12 @@ public class ApplicationArchitectureTests
             .BeSealed()
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Failing Entity Types:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);
@@ -91,15 +91,15 @@ public class ApplicationArchitectureTests
         var result = Types
             .InAssembly(ApplicationAssembly)
             .ShouldNot()
-            .HaveDependencyOn("Dapper")
+            .HaveDependencyOnAny("Dapper")
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Types Referencing Dapper:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);
@@ -115,15 +115,15 @@ public class ApplicationArchitectureTests
         var result = Types
             .InAssembly(ApplicationAssembly)
             .ShouldNot()
-            .HaveDependencyOn("Microsoft.EntityFrameworkCore")
+            .HaveDependencyOnAny("Microsoft.EntityFrameworkCore")
             .GetResult();
 
-        if (result.FailingTypeNames != null && result.FailingTypeNames.Count != 0)
+        if (!result.IsSuccessful)
         {
             Console.WriteLine("Types Referencing Microsoft.EntityFrameworkCore:");
-            foreach (var failingType in result.FailingTypeNames)
+            foreach (var failingType in result.FailingTypes)
             {
-                Console.WriteLine($"    {failingType}");
+                Console.WriteLine($"    {failingType.FullName}");
             }
         }
         Assert.That(result.IsSuccessful, Is.True);

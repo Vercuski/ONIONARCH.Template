@@ -14,6 +14,9 @@ using ONIONARCH.Persistence.PostgreSql;
 using ONIONARCH.Persistence.SqlServer;
 //#endif
 using ONIONARCH.Presentation.Web.Components;
+//#if (IncludeAspire)
+using ONIONARCH.ServiceDefaults;
+//#endif
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +41,10 @@ builder.AddPersistenceRegistrations(providers =>
 //#endif
 });
 builder.AddInfrastructureRegistration();
+//#if (IncludeAspire)
+// After AddInfrastructureRegistration(), which clears the logging providers registered before it.
+builder.AddServiceDefaults();
+//#endif
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
@@ -60,6 +67,9 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
 app.AddInfrastructureApplicationRegistration();
+//#if (IncludeAspire)
+app.MapAliveEndpoint();
+//#endif
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

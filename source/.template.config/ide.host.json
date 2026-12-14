@@ -65,6 +65,13 @@
         "text": "SonarQube and coverage tooling"
       },
       "isVisible": true
+    },
+    {
+      "id": "IncludeAspire",
+      "name": {
+        "text": "Aspire AppHost and service defaults"
+      },
+      "isVisible": true
     }
   ]
 }

@@ -15,6 +15,9 @@ using ONIONARCH.Persistence.PostgreSql;
 using ONIONARCH.Persistence.SqlServer;
 //#endif
 using ONIONARCH.Presentation.Console;
+//#if (IncludeAspire)
+using ONIONARCH.ServiceDefaults;
+//#endif
 using Spectre.Console;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
@@ -38,6 +41,10 @@ builder.AddPersistenceRegistrations(providers =>
 //#endif
 });
 builder.AddInfrastructureRegistration();
+//#if (IncludeAspire)
+// After AddInfrastructureRegistration(), which clears the logging providers registered before it.
+builder.AddServiceDefaults();
+//#endif
 builder.Services.AddHostedService<Worker>();
 
 IHost host = builder.Build();

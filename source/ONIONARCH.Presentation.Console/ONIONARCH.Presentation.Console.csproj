@@ -31,6 +31,9 @@
     <ProjectReference Include="..\ONIONARCH.Domain\ONIONARCH.Domain.csproj" />
     <ProjectReference Include="..\ONIONARCH.Infrastructure\ONIONARCH.Infrastructure.csproj" />
     <ProjectReference Include="..\ONIONARCH.Persistence\ONIONARCH.Persistence.csproj" />
+    <!--#if (IncludeAspire) -->
+    <ProjectReference Include="..\ONIONARCH.ServiceDefaults\ONIONARCH.ServiceDefaults.csproj" />
+    <!--#endif -->
     <!--#if (HasSqlServer) -->
     <ProjectReference Include="..\ONIONARCH.Persistence.SqlServer\ONIONARCH.Persistence.SqlServer.csproj" />
     <!--#endif -->

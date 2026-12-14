@@ -48,6 +48,28 @@
     <PackageVersion Include="MySqlConnector" Version="3.0.0" />
     <!--#endif -->
   </ItemGroup>
+  <!--#if (IncludeAspire) -->
+  <ItemGroup Label="Aspire">
+    <PackageVersion Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageVersion Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <!--#if (HasMySql) -->
+    <PackageVersion Include="Aspire.Hosting.MySql" Version="17.0.1" />
+    <!--#endif -->
+    <!--#if (HasPostgreSql) -->
+    <PackageVersion Include="Aspire.Hosting.PostgreSQL" Version="17.0.1" />
+    <!--#endif -->
+    <!--#if (HasSqlServer) -->
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="17.0.1" />
+    <!--#endif -->
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
+  </ItemGroup>
+  <!--#endif -->
   <ItemGroup Label="Presentation">
     <!--#if (HasApi) -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />

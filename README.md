@@ -255,6 +255,23 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v3.0.3 (2026-12-14) — patch
+
+Build, dependency, and test housekeeping. Public types, HTTP contracts, the configuration schema, and
+the `dotnet new` template options are unchanged.
+
+- **Build:** package versions are managed centrally in `source/Directory.Packages.props` (Central
+  Package Management). The project files no longer carry inline versions, and both Dockerfiles copy
+  the new file. Resolved package versions are unchanged.
+- **Fix:** the patched `Microsoft.Bcl.Cryptography` reference (GHSA-jhxf-6qff-p2jg) in
+  `Persistence.SqlServer` moved out of the EF Core–only block, so SQL Server projects generated with
+  Dapper only now get it too.
+- **Tests:** `NetArchTest.Rules` is replaced by `NetArchTest.eNhancedEdition`, and the architecture
+  tests are updated to match.
+- **Cleanup:** `source/SonarqubeAnalysis.bat`, a local helper script, is removed, and `.gitignore`
+  ignores the Fody XSD.
+- **Template:** the `template.json` description now says .NET 11 (description text only).
+
 ## v3.0.2 (2026-12-14) — patch
 
 - **Dependencies:** `Microting.EntityFrameworkCore.MySql` 11.0.0 → 11.0.1 and `Scalar.AspNetCore`

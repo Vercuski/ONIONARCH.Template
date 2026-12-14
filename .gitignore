@@ -402,3 +402,4 @@ FodyWeavers.xsd
 /source/.sonarqube
 *.patch
 /.sonarqube
+SonarqubeAnalysis.bat

@@ -91,6 +91,22 @@ jobs:
             options: --shared-packages true --data-access Dapper --samples false --tests false --docker false
           - case: shared-aspire-all-on
             options: --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
+          - case: gen-defaults
+            options: --source-generators true
+          - case: gen-dapper-mysql-web
+            options: --source-generators true --data-access Dapper --database MySql --web true
+          - case: gen-efcore-postgres-console
+            options: --source-generators true --data-access EfCore --database PostgreSql --api false --console true
+          - case: gen-minimal-dapper
+            options: --source-generators true --data-access Dapper --samples false --tests false --docker false
+          - case: gen-nosamples-sqlserver
+            options: --source-generators true --samples false
+          - case: gen-aspire-all-on
+            options: --source-generators true --web true --console true --database All --quality-tooling true --aspire true
+          - case: gen-shared-defaults
+            options: --source-generators true --shared-packages true
+          - case: gen-shared-aspire-all-on
+            options: --source-generators true --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
     steps:
       - name: Checkout
         uses: actions/checkout@v7

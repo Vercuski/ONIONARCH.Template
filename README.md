@@ -255,6 +255,28 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v3.3.0 (unreleased) — minor
+
+Adds the opt-in `--source-generators` option. It is off by default, and with it off the generated output is the
+same as v3.2.0. No existing template option, public type, HTTP contract, or configuration key was removed or
+renamed.
+
+- **Template:** new `SourceGenerators` option (`--source-generators`, bool, default `false`), also shown in Visual
+  Studio's New Project dialog. When it is on, the solution references Vercuski.BuildingBlocks.Generators and
+  Vercuski.BuildingBlocks.Analyzers 0.2.0, both development-only. See
+  [Source generators and analyzers](#source-generators-and-analyzers).
+- **Application:** with the option on, `Sender` is `partial` and dispatches through a `[GenerateDispatch]` method
+  instead of reflection and `dynamic`, and `AddRequestHandlers()` is a `[RegisterImplementations]` method instead of
+  an assembly scan. `ISender`, the handler and behavior interfaces, lifetimes and behavior order are unchanged;
+  sending `null` now throws `ArgumentNullException`.
+- **Analyzers:** a new `.editorconfig` sets the rings (`Domain | Infrastructure > Application > Persistence >
+  Presentation`) and the namespaces Application and the controllers must not use; `Directory.Build.props`
+  references the analyzers in every project but the tests.
+- **Tests:** the architecture tests are unchanged and still run.
+- **Template development:** `verify-template.sh` checks that the analyzers report a planted violation of each rule,
+  and the `Template` workflow runs eight combinations with `--source-generators`, including `--aspire` and
+  `--shared-packages`.
+
 ## v3.2.0 (2026-12-15) — minor
 
 Adds the opt-in `--shared-packages` option. It is off by default, and with it off the generated output is the
@@ -480,6 +502,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--docker` | bool | `true` | Dockerfiles, `.dockerignore`, container launch profiles and tooling |
 | `--aspire` | bool | `false` | Aspire AppHost and ServiceDefaults projects, see [Running with Aspire](#running-with-aspire) |
 | `--shared-packages` | bool | `false` | Cross-cutting code from the Vercuski.BuildingBlocks.* NuGet packages instead of a copy, see [Shared packages](#shared-packages) |
+| `--source-generators` | bool | `false` | Request dispatch and handler registration written at compile time, and architecture analyzers, see [Source generators and analyzers](#source-generators-and-analyzers) |
 | `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
@@ -531,6 +554,27 @@ class, so `GlobalExceptionHandler` and the console `Worker` take it in their con
 connection strings are validated when the host starts. The `/health` response, configuration keys and
 `DatabasePlatform` settings are the same either way.
 
+## Source generators and analyzers
+With `--source-generators true` the solution references two development-only packages, which add nothing to its
+build output:
+
+- **[Vercuski.BuildingBlocks.Generators](https://www.nuget.org/packages/Vercuski.BuildingBlocks.Generators)** writes
+  two things at compile time. `Sender` dispatches through a generated table with one route per request type that
+  has a handler, instead of `MakeGenericType` and a `dynamic` call for every request, so nothing is looked up by
+  reflection and it works with trimming and native AOT. Behaviors still run in registration order, the first
+  registered outermost. `AddRequestHandlers()` registers each handler (scoped) from a generated list instead of
+  scanning the assembly. A request with no handler, or with two, is reported at compile time.
+- **[Vercuski.BuildingBlocks.Analyzers](https://www.nuget.org/packages/Vercuski.BuildingBlocks.Analyzers)**, in every
+  project but the tests, reports architecture rule violations as warnings while you type, which
+  `TreatWarningsAsErrors` turns into build errors: a ring using an outer ring, Application using EF Core or Dapper,
+  controllers using Dapper, handlers and entities that are not sealed or handlers not named `…Handler` (with code
+  fixes), and command or query handlers that do not take a command or query port. The rules are set in the
+  solution's `.editorconfig`; the [rule reference](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/generators-analyzers.md) lists every rule and setting.
+
+The architecture tests, including the custom handler-port rules, stay. They check the same rules against the
+compiled assemblies, which also covers dependencies the analyzers do not see, such as a project or package reference
+that no code uses yet, and they run in CI whatever the IDE shows.
+
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment
   (`//#if`, `<!--#if -->`, `#if` in Dockerfiles), so `source/ONIONARCH.sln` builds and tests as-is.
@@ -549,7 +593,9 @@ connection strings are validated when the host starts. The `/health` response, c
   warnings, passes its tests, contains no template directives or `ONIONARCH`/`Vercuski` leftovers,
   has valid JSON and database settings that match the generated providers, and that its `.sln`
   matches the projects on disk. The `Template` workflow runs it across a matrix of combinations;
-  its all-on case also fails if the template solution drifts from `source/ONIONARCH.sln`.
+  its all-on case also fails if the template solution drifts from `source/ONIONARCH.sln`. With
+  `--source-generators` it also adds a file with one deliberate violation of each architecture rule to the
+  Persistence project and checks that the analyzers report every one of them, and nothing in the generated code.
 - `template/smoke-aspire.sh` generates a solution with `--aspire true`, starts its AppHost in Docker, and checks
   that every host becomes healthy and that its telemetry reaches the dashboard.
 

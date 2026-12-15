@@ -157,6 +157,13 @@
       "displayName": "Shared packages",
       "description": "Use the Vercuski.BuildingBlocks.* NuGet packages for correlation IDs, versioning, the health check response, the database provider registry, read and write connections and the Entity base class, instead of a copy of that code in the solution."
     },
+    "SourceGenerators": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Source generators and analyzers",
+      "description": "Dispatch requests and register handlers with code written at compile time by Vercuski.BuildingBlocks.Generators instead of reflection and dynamic at run time, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -437,6 +444,12 @@
             "ONIONARCH.AppHost/**",
             "ONIONARCH.ServiceDefaults/**",
             "ONIONARCH.Tests/PresentationTests/*/ServiceDefaultsTests.cs"
+          ]
+        },
+        {
+          "condition": "(!SourceGenerators)",
+          "exclude": [
+            ".editorconfig"
           ]
         },
         {

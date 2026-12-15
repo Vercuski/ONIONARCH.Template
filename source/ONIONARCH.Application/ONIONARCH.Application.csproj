@@ -11,6 +11,12 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
+  <!--#if (SourceGenerators) -->
+  <ItemGroup>
+    <!-- Writes the Sender's dispatch table and the handler registrations at compile time. -->
+    <PackageReference Include="Vercuski.BuildingBlocks.Generators" PrivateAssets="all" />
+  </ItemGroup>
+  <!--#endif -->
 
   <ItemGroup>
     <ProjectReference Include="..\ONIONARCH.Domain\ONIONARCH.Domain.csproj" />

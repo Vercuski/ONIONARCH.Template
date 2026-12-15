@@ -2,7 +2,12 @@
 using Microsoft.EntityFrameworkCore;
 //#endif
 using ONIONARCH.Persistence.SqlServer;
+//#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#endif
 
 namespace ONIONARCH.Tests.PersistenceTests;
 
@@ -77,5 +82,10 @@ public class SqlServerDatabaseProviderTests
 
     /// <summary>Registers the provider and resolves it back from the registry.</summary>
     /// <returns>The registered provider.</returns>
+//#if (SharedPackages && HasEfCore)
+//~    private static IEfCoreDatabaseProvider Provider() =>
+//~        (IEfCoreDatabaseProvider)new DatabaseProviderRegistry().AddSqlServer().GetProvider("MSSQL");
+//#else
     private static IDatabaseProvider Provider() => new DatabaseProviderRegistry().AddSqlServer().GetProvider("MSSQL");
+//#endif
 }

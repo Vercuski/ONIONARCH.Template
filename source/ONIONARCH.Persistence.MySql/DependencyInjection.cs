@@ -2,7 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 //#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
 using ONIONARCH.Persistence.Providers;
+//#endif
 
 namespace ONIONARCH.Persistence.MySql;
 

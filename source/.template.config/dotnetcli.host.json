@@ -40,6 +40,10 @@
     "IncludeAspire": {
       "longName": "aspire",
       "shortName": ""
+    },
+    "SharedPackages": {
+      "longName": "shared-packages",
+      "shortName": ""
     }
   }
 }

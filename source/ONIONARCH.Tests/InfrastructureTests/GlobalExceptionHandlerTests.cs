@@ -1,6 +1,10 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
 using ONIONARCH.Infrastructure.Exceptions;
 using System.Text.Json;
 
@@ -22,7 +26,11 @@ public class GlobalExceptionHandlerTests
     {
         var accessor = new CorrelationIdAccessor();
         var correlationId = Guid.NewGuid().ToString();
+//#if (SharedPackages)
+//~        accessor.Set(correlationId);
+//#else
         CorrelationIdAccessor.Set(correlationId);
+//#endif
 
         var handler = new GlobalExceptionHandler(NullLogger<GlobalExceptionHandler>.Instance, accessor);
 

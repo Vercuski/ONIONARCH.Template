@@ -11,6 +11,9 @@ using ONIONARCH.Domain.Entities;
 using ONIONARCH.Persistence;
 using ONIONARCH.Persistence.Contexts;
 using ONIONARCH.Persistence.Providers;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#endif
 using ONIONARCH.Tests.TestSupport;
 
 namespace ONIONARCH.Tests.PersistenceTests;

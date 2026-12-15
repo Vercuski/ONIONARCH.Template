@@ -1,12 +1,21 @@
 ﻿//#if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
 //#endif
-//#if (HasDapper)
+//#if (HasDapper || SharedPackages)
 using MySqlConnector;
 //#endif
+//#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#endif
+//#if (SharedPackages)
+//~using System.Data.Common;
+//#else
 //#if (HasDapper)
 using System.Data;
+//#endif
 //#endif
 
 namespace ONIONARCH.Persistence.MySql;
@@ -24,7 +33,11 @@ namespace ONIONARCH.Persistence.MySql;
 /// </param>
 //#endif
 //#if (HasEfCore)
+//#if (SharedPackages)
+//~internal sealed class MySqlDatabaseProvider(ServerVersion serverVersion) : IEfCoreDatabaseProvider
+//#else
 internal sealed class MySqlDatabaseProvider(ServerVersion serverVersion) : IDatabaseProvider
+//#endif
 //#else
 //~internal sealed class MySqlDatabaseProvider : IDatabaseProvider
 //#endif
@@ -52,10 +65,14 @@ internal sealed class MySqlDatabaseProvider(ServerVersion serverVersion) : IData
     /// </remarks>
     public bool SupportsBulkOperations => false;
 //#endif
-//#if (HasDapper)
+//#if (HasDapper || SharedPackages)
 
     /// <inheritdoc />
+//#if (SharedPackages)
+//~    public DbConnection CreateConnection(string connectionString)
+//#else
     public IDbConnection CreateConnection(string connectionString)
+//#endif
     {
         return new MySqlConnection(connectionString);
     }

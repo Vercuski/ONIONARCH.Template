@@ -3,7 +3,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 //#endif
 using ONIONARCH.Persistence.MySql;
+//#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#endif
 //#if (HasEfCore)
 using MySqlRegistration = ONIONARCH.Persistence.MySql.DependencyInjection;
 //#endif
@@ -119,8 +124,16 @@ public class MySqlDatabaseProviderTests
     /// </summary>
     /// <param name="serverVersion">The server version to configure.</param>
     /// <returns>The registered provider.</returns>
+//#if (SharedPackages)
+//~    private static IEfCoreDatabaseProvider RegisteredProvider(string serverVersion) =>
+//#else
     private static IDatabaseProvider RegisteredProvider(string serverVersion) =>
+//#endif
+//#if (SharedPackages)
+//~        (IEfCoreDatabaseProvider)new DatabaseProviderRegistry()
+//#else
         new DatabaseProviderRegistry()
+//#endif
             .AddMySql(Configuration(serverVersion))
             .GetProvider("MySQL");
 
@@ -144,7 +157,11 @@ public class MySqlDatabaseProviderTests
     /// </summary>
     /// <param name="provider">The provider that configures the context.</param>
     /// <returns>The context; the caller disposes it.</returns>
+//#if (SharedPackages)
+//~    private static DbContext CreateContext(IEfCoreDatabaseProvider provider)
+//#else
     private static DbContext CreateContext(IDatabaseProvider provider)
+//#endif
     {
         var optionsBuilder = new DbContextOptionsBuilder();
         provider.ConfigureEfCore(optionsBuilder, ConnectionString);

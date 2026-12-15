@@ -1,6 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore.Query;
 using ONIONARCH.Application.Abstractions.Context;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Domain;
+//#else
 using ONIONARCH.Domain.Abstractions;
+//#endif
 using System.Linq.Expressions;
 
 namespace ONIONARCH.Persistence.Bulk;

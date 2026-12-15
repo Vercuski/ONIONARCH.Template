@@ -2,7 +2,11 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
 
 namespace ONIONARCH.Infrastructure.Exceptions;
 
@@ -52,7 +56,11 @@ public sealed class GlobalExceptionHandler(
             Status = StatusCodes.Status500InternalServerError,
             Title = "Server error"
         };
+//#if (SharedPackages)
+//~        problemDetails.Extensions["correlationId"] = _correlationIdAccessor.CorrelationId;
+//#else
         problemDetails.Extensions["correlationId"] = CorrelationIdAccessor.CorrelationId;
+//#endif
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;
 

@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
 using ONIONARCH.Presentation.Web;
 using System.Net;
 

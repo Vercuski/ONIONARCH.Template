@@ -3,7 +3,11 @@
 using ONIONARCH.Application;
 using ONIONARCH.Infrastructure;
 using ONIONARCH.Infrastructure.Exceptions;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Versioning;
+//#else
 using ONIONARCH.Infrastructure.Versioning;
+//#endif
 using ONIONARCH.Persistence;
 //#if (HasMySql)
 using ONIONARCH.Persistence.MySql;

@@ -1,5 +1,8 @@
 ﻿using NetArchTest.Rules;
 using ONIONARCH.Domain.Abstractions;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Domain;
+//#endif
 using static ONIONARCH.Tests.ArchitectureTests.AssemblyReferences;
 
 namespace ONIONARCH.Tests.ArchitectureTests;

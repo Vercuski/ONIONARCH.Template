@@ -1,4 +1,8 @@
-﻿using ONIONARCH.Persistence.Providers;
+﻿//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
+using ONIONARCH.Persistence.Providers;
+//#endif
 
 namespace ONIONARCH.Persistence.PostgreSql;
 

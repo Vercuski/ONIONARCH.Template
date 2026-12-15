@@ -4,9 +4,21 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.HealthChecks;
+//#else
 using ONIONARCH.Infrastructure.HealthChecks;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Versioning;
+//#else
 using ONIONARCH.Infrastructure.Versioning;
+//#endif
 using System.Reflection;
 
 namespace ONIONARCH.Infrastructure;
@@ -19,7 +31,11 @@ public static class DependencyInjection
 {
     /// <summary>
     /// Maps the <c>/health</c> endpoint, formatting the report with
+//#if (SharedPackages)
+//~    /// <see cref="HealthCheckResponseWriter.WriteAsync"/>.
+//#else
     /// <see cref="HealthCheckConfiguration.WriteResponse"/>.
+//#endif
     /// </summary>
     /// <param name="app">The web application to configure.</param>
     /// <returns>The same <paramref name="app"/>, for chaining.</returns>
@@ -27,7 +43,11 @@ public static class DependencyInjection
     {
         app.MapHealthChecks("/health", new HealthCheckOptions
         {
+//#if (SharedPackages)
+//~            ResponseWriter = HealthCheckResponseWriter.WriteAsync
+//#else
             ResponseWriter = HealthCheckConfiguration.WriteResponse
+//#endif
         });
         return app;
     }
@@ -43,7 +63,11 @@ public static class DependencyInjection
     /// </remarks>
     public static WebApplication UseCorrelationIdMiddleware(this WebApplication app)
     {
+//#if (SharedPackages)
+//~        app.UseCorrelationId();
+//#else
         app.UseMiddleware<CorrelationIdMiddleware>();
+//#endif
         return app;
     }
 
@@ -62,9 +86,20 @@ public static class DependencyInjection
     {
         builder.AddHealthChecksRegistration();
         builder.AddLoggingRegistration();
+//#if (SharedPackages)
+//~        builder.Services.AddCorrelationId();
+//#else
         builder.Services.AddSingleton<CorrelationIdAccessor>();
+//#endif
+//#if (SharedPackages)
+//~        // Every project is versioned from the same git tags, so this assembly's version is the application's.
+//~        builder.Services.AddApplicationVersion(typeof(DependencyInjection).Assembly);
+//#else
         builder.Services.AddSingleton(ApplicationVersion.Current);
+//#endif
+//#if (!SharedPackages)
         builder.Services.AddHostedService<ApplicationVersionLogger>();
+//#endif
         builder.Services.AddProblemDetails();
         return builder;
     }
@@ -78,6 +113,9 @@ public static class DependencyInjection
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
     private static IHostApplicationBuilder AddHealthChecksRegistration(this IHostApplicationBuilder builder)
     {
+//#if (SharedPackages)
+//~        builder.Services.AddHealthChecks().AddChecksFromAssembly(Assembly.GetExecutingAssembly());
+//#else
         var healthCheckBuilder = builder.Services.AddHealthChecks();
         foreach (var healthCheckType in Assembly.GetExecutingAssembly()
             .GetTypes().Where(type => !type.IsAbstract &&
@@ -89,6 +127,7 @@ public static class DependencyInjection
                 failureStatus: null,
                 tags: null));
         }
+//#endif
         return builder;
     }
 

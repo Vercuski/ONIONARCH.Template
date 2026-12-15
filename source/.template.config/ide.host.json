@@ -72,6 +72,13 @@
         "text": "Aspire AppHost and service defaults"
       },
       "isVisible": true
+    },
+    {
+      "id": "SharedPackages",
+      "name": {
+        "text": "Shared packages (Vercuski.BuildingBlocks.*)"
+      },
+      "isVisible": true
     }
   ]
 }

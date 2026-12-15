@@ -7,7 +7,11 @@ using ONIONARCH.Persistence.MySql;
 //#if (HasPostgreSql)
 using ONIONARCH.Persistence.PostgreSql;
 //#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
 using ONIONARCH.Persistence.Providers;
+//#endif
 //#if (HasSqlServer)
 using ONIONARCH.Persistence.SqlServer;
 //#endif

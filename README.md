@@ -255,6 +255,17 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## Unreleased
+
+Adds the opt-in `--shared-packages` option. It is off by default, and with it off the generated output is the
+same as v3.1.0.
+
+- **Template:** new `SharedPackages` option (`--shared-packages`, bool, default `false`). When it is on, the
+  solution references Vercuski.BuildingBlocks.Domain, AspNetCore and Data 0.1.0 and leaves out the code they
+  replace, with its unit tests. See [Shared packages](#shared-packages).
+- **Template development:** `verify-template.sh` accepts the `Vercuski.BuildingBlocks` package names in generated
+  output, and the `Template` workflow runs combinations with `--shared-packages`.
+
 ## v3.1.0 (2026-12-14) — minor
 
 Adds opt-in [Aspire](https://aspire.dev) support. The new option is off by default, and with it off the
@@ -453,6 +464,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--tests` | bool | `true` | The test project |
 | `--docker` | bool | `true` | Dockerfiles, `.dockerignore`, container launch profiles and tooling |
 | `--aspire` | bool | `false` | Aspire AppHost and ServiceDefaults projects, see [Running with Aspire](#running-with-aspire) |
+| `--shared-packages` | bool | `false` | Cross-cutting code from the Vercuski.BuildingBlocks.* NuGet packages instead of a copy, see [Shared packages](#shared-packages) |
 | `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
@@ -485,6 +497,24 @@ password are generated; copy the connection string from a host's environment var
 
 The AppHost checks the web hosts on `/alive`, because the sample `SimpleHealthCheck` behind `/health` reports a
 random status. Switch to `/health` in `AppHost.cs` once you have replaced that check.
+
+## Shared packages
+By default a generated solution contains all of its code. With `--shared-packages true` the cross-cutting code
+that every solution repeats comes from the [Vercuski.BuildingBlocks.*](https://www.nuget.org/packages?q=Vercuski.BuildingBlocks)
+NuGet packages instead, so a fix there reaches every solution through a package update:
+
+| Package | Replaces |
+|---|---|
+| Vercuski.BuildingBlocks.Domain | `Entity` and `IEntity` |
+| Vercuski.BuildingBlocks.AspNetCore | the correlation ID accessor and middleware, `ApplicationVersion` and its startup log, and the `/health` response writer |
+| Vercuski.BuildingBlocks.Data | `IDatabaseProvider`, `DatabaseProviderRegistry`, `ConnectionStringOptions`, and the Dapper connection factories and their Application-layer interfaces |
+
+The provider projects stay: their providers implement the package's `IDatabaseProvider` and, with EF Core,
+`IEfCoreDatabaseProvider`, which adds `ConfigureEfCore` and `SupportsBulkOperations` and stays in the solution
+because the packages contain no EF Core code. `CorrelationIdAccessor` is an injected service rather than a static
+class, so `GlobalExceptionHandler` and the console `Worker` take it in their constructors. With Dapper, the
+connection strings are validated when the host starts. The `/health` response, configuration keys and
+`DatabasePlatform` settings are the same either way.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment

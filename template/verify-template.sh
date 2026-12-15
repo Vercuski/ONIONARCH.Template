@@ -8,6 +8,8 @@
 #   7. generated JSON parses strictly, and host database settings match the generated providers
 #   6. with every option on, the generated projects match the repo's real ONIONARCH.sln (drift guard)
 #   8. with --source-generators, the analyzers report deliberate violations of each architecture rule
+#   9. with --ci github, the pipeline passes actionlint and pins one factory release, and the compose file is valid
+#      (needs actionlint and the docker CLI)
 #
 # Usage: verify-template.sh <case-name> [dotnet new options...]
 #   e.g. verify-template.sh api-postgres --Database PostgreSql
@@ -28,13 +30,13 @@ cd "$WORK"
 
 # 3. leftover template directives
 if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|elseif|endif)|^[[:space:]]*//~' \
-     --include='*.cs' --include='*.csproj' --include='*.json' --include='*.sln' --include='Dockerfile' --include='*.props' . ; then
+     --include='*.cs' --include='*.csproj' --include='*.json' --include='*.sln' --include='Dockerfile' --include='*.yml' --include='*.props' . ; then
   fail "template directives left in generated output"
 fi
 
 # 4. identity leaks
 # (Vercuski.BuildingBlocks package names are expected with --shared-packages.)
-if grep -rniE 'onionarch|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g' | grep -iE 'onionarch|vercuski' ; then
+if grep -rniE 'onionarch|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g; s#Vercuski/SoftwareFactory##g' | grep -iE 'onionarch|vercuski' ; then
   fail "template identity leaked into generated output"
 fi
 
@@ -175,6 +177,41 @@ EOF
   unexpected=$(echo "$analyzer_log" | grep -E 'warning VBB[0-9]{4}' | grep -v 'ArchitectureViolations\.cs' | sort -u || true)
   [ -z "$unexpected" ] || { echo "$unexpected"; fail "analyzers reported violations in the generated code itself"; }
   summary="$summary; analyzers reported all 6 planted violations"
+fi
+
+# 9. --ci github: the pipeline passes actionlint and pins one factory release, and the compose file is valid
+pipeline=.github/workflows/pipeline.yml
+if [ -f "$pipeline" ]; then
+  actionlint="${ACTIONLINT:-actionlint}"
+  command -v "$actionlint" > /dev/null \
+    || fail "actionlint is needed to check $pipeline (https://github.com/rhysd/actionlint, or set ACTIONLINT to its path)"
+  "$actionlint" "$pipeline" || fail "actionlint reported problems in $pipeline"
+  refs=$(grep -E '^[[:space:]]*uses:' "$pipeline" | sed -E 's/^[[:space:]]*uses:[[:space:]]*//' | tr -d '\r')
+  echo "$refs" | grep -qvE '^Vercuski/SoftwareFactory/\.github/workflows/(dotnet-ci|container|deploy-compose)\.yml@' \
+    && fail "the pipeline calls something other than the factory's reusable workflows: $(echo $refs)"
+  [ "$(echo "$refs" | sed 's/.*@//' | sort -u | wc -l | tr -d ' ')" = 1 ] \
+    || fail "the pipeline does not pin a single factory release: $(echo $refs)"
+  pipeline_summary="pipeline pins $(echo "$refs" | head -1 | sed 's/.*@//')"
+  project=$(sed -nE 's/^[[:space:]]*project:[[:space:]]*//p' "$pipeline" | tr -d '\r')
+  if [ -n "$project" ]; then
+    [ -f "$project" ] || fail "the pipeline builds an image from $project, which was not generated"
+    [ -f deploy/docker-compose.yml ] || fail "the pipeline deploys, but deploy/docker-compose.yml was not generated"
+    health=$(sed -nE 's|^[[:space:]]*health-url:[[:space:]]*http://localhost:8080(/[^[:space:]]*).*|\1|p' "$pipeline" | sort -u | tr -d '\r')
+    [ "$(echo "$health" | wc -l | tr -d ' ')" = 1 ] && [ -n "$health" ] || fail "the pipeline's health-url is not one local path: $health"
+    grep -rqE "MapHealthChecks\(\"$health\"" --include='*.cs' . || fail "the pipeline checks $health, which the app does not map"
+    env_file=$(mktemp)
+    printf 'API_IMAGE=ghcr.io/acme/verify:sha-0\nDB_PASSWORD=Verify-only-1x\n' > "$env_file"
+    docker compose --env-file "$env_file" -f deploy/docker-compose.yml config --quiet \
+      || { rm -f "$env_file"; fail "docker compose rejected deploy/docker-compose.yml"; }
+    rm -f "$env_file"
+    pipeline_summary="$pipeline_summary, deploys $(basename "$project" .csproj) checking $health, compose file valid"
+  else
+    [ ! -e deploy ] || fail "the pipeline does not deploy, but deploy/ was generated"
+    pipeline_summary="$pipeline_summary, build and test only"
+  fi
+  summary="$summary; $pipeline_summary"
+elif [ -e deploy ]; then
+  fail "deploy/ was generated without a pipeline"
 fi
 
 echo "PASS [$CASE] $(echo "$sln_projects" | wc -l | tr -d ' ') projects; $summary"

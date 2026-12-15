@@ -164,6 +164,25 @@
       "displayName": "Source generators and analyzers",
       "description": "Dispatch requests and register handlers with code written at compile time by Vercuski.BuildingBlocks.Generators instead of reflection and dynamic at run time, and report architecture rule violations as you type with Vercuski.BuildingBlocks.Analyzers."
     },
+    "ci": {
+      "type": "parameter",
+      "datatype": "choice",
+      "defaultValue": "none",
+      "displayName": "CI/CD",
+      "description": "Add a build and deployment pipeline.",
+      "choices": [
+        {
+          "choice": "none",
+          "displayName": "None",
+          "description": "No pipeline."
+        },
+        {
+          "choice": "github",
+          "displayName": "GitHub Actions",
+          "description": "A GitHub Actions pipeline using the Software Factory's reusable workflows (build, tests, coverage, audit, CodeQL, a scanned and attested image in GitHub Container Registry, and a Docker Compose deployment to staging and production with rollback), and a compose file for the API (or Web host) and its database."
+        }
+      ]
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -453,6 +472,19 @@
           ]
         },
         {
+          "condition": "(ci != \"github\")",
+          "exclude": [
+            ".github/**",
+            "deploy/**"
+          ]
+        },
+        {
+          "condition": "(!HasApi && !HasWeb)",
+          "exclude": [
+            "deploy/**"
+          ]
+        },
+        {
           "condition": "(SharedPackages)",
           "exclude": [
             "ONIONARCH.Domain/Abstractions/Entity.cs",
@@ -544,6 +576,54 @@
     }
   ],
   "SpecialCustomOperations": {
+    "deploy/docker-compose.yml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
+    ".github/workflows/pipeline.yml": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "#if"
+            ],
+            "else": [
+              "#else"
+            ],
+            "elseif": [
+              "#elseif"
+            ],
+            "endif": [
+              "#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        }
+      ]
+    },
     "**/*.sln": {
       "operations": [
         {

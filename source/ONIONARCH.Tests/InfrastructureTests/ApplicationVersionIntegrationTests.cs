@@ -31,8 +31,8 @@ public class ApplicationVersionIntegrationTests
         using var factory = new WebApplicationFactory<ApiAssemblyMarker>();
         var client = factory.CreateClient();
 
-        // The sample health check reports a random status, so the HTTP status code varies;
-        // the body (including the version) is written either way.
+        // No database is reachable here, so the database check makes the status 503; the body
+        // (including the version) is written either way.
         var response = await client.GetAsync("/health");
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
 

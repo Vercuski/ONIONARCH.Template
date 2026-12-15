@@ -257,7 +257,22 @@ classification for each automated release.
 
 ## Unreleased
 
-Template development only. The generated solution and the version are unchanged.
+New opt-in `--ci github` option, a real database health check, and a template development fix. The health check
+changes every generated solution; `--ci none` (the default) adds nothing else.
+
+- **Template:** new `ci` option (`--ci`, `none` or `github`, default `none`). `github` adds
+  `.github/workflows/pipeline.yml`, `deploy/docker-compose.yml` and `deploy/README.md`; a solution with no API or
+  Web host gets the pipeline's build and tests only, and no `deploy/`. See [CI/CD pipeline](#cicd-pipeline).
+- **Health check:** `/health` now reports `DatabaseHealthCheck`, which is healthy only when both the query and the
+  command database answer (`SELECT 1` over each side's own provider, or EF Core's `CanConnectAsync` in an
+  EF Core-only solution without the shared packages), within 5 seconds. Its data names each side's platform and
+  state; connection errors are logged, not returned. It replaces the sample `SimpleHealthCheck`, which reported a
+  random status, so this changes every generated solution: `/health` answers 503 while a database is unreachable,
+  and the Aspire AppHost now waits on `/health` instead of `/alive`. The check lives in the Persistence layer, which
+  now references Microsoft.Extensions.Diagnostics.HealthChecks.
+- **Template development:** `verify-template.sh` also checks the generated pipeline with actionlint (that it calls
+  only the factory's workflows, at one release, and waits for a health path the app maps) and runs
+  `docker compose config` on the compose file; the `Template` workflow adds seven `--ci github` combinations.
 
 - **Template development:** `verify-template.sh` no longer reports false failures under `set -o pipefail`.
   Piping a large build log into `grep -q` could make `echo` fail with SIGPIPE once `grep` found its match, so the
@@ -512,6 +527,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--aspire` | bool | `false` | Aspire AppHost and ServiceDefaults projects, see [Running with Aspire](#running-with-aspire) |
 | `--shared-packages` | bool | `false` | Cross-cutting code from the Vercuski.BuildingBlocks.* NuGet packages instead of a copy, see [Shared packages](#shared-packages) |
 | `--source-generators` | bool | `false` | Request dispatch and handler registration written at compile time, and architecture analyzers, see [Source generators and analyzers](#source-generators-and-analyzers) |
+| `--ci` | `none`, `github` | `none` | A GitHub Actions pipeline and a Docker Compose deployment, see [CI/CD pipeline](#cicd-pipeline) |
 | `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
@@ -542,8 +558,8 @@ The database starts empty: create the tables yourself, for example with EF Core 
 password are generated; copy the connection string from a host's environment variables in the dashboard
 (`ConnectionStrings__CommandDbConnection`).
 
-The AppHost checks the web hosts on `/alive`, because the sample `SimpleHealthCheck` behind `/health` reports a
-random status. Switch to `/health` in `AppHost.cs` once you have replaced that check.
+The AppHost checks the web hosts on `/health`, which includes the database check, so a host counts as started
+only once it can reach both databases.
 
 ## Shared packages
 By default a generated solution contains all of its code. With `--shared-packages true` the cross-cutting code
@@ -583,6 +599,29 @@ build output:
 The architecture tests, including the custom handler-port rules, stay. They check the same rules against the
 compiled assemblies, which also covers dependencies the analyzers do not see, such as a project or package reference
 that no code uses yet, and they run in CI whatever the IDE shows.
+
+## CI/CD pipeline
+`--ci github` (off by default; `--ci none` generates exactly what earlier versions did) adds a build and
+deployment pipeline that calls the [Software Factory](https://github.com/Vercuski/SoftwareFactory)'s reusable
+GitHub Actions workflows:
+
+- **`.github/workflows/pipeline.yml`**: every pull request and push builds with warnings as errors, runs the
+  architecture tests and all tests with a coverage report, audits the NuGet packages for known vulnerabilities, runs
+  CodeQL, and builds an image of the API (or of the Web host when there is no API; a console-only solution gets the build and tests only) with `dotnet publish -t:PublishContainer`, with an SBOM and a Trivy
+  scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
+  it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
+  `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+- **`deploy/docker-compose.yml`**: the app on port 8080 with its database (SQL Server, PostgreSQL or MySQL, whichever was generated; SQL Server with `--database All`) in a Docker volume. The
+  deployment copies it to a Docker host over SSH, waits for `/health`, and starts the previous version again if it
+  does not become healthy.
+- **`deploy/README.md`**: the GitHub environments, secrets and hosts to set up before the first deployment.
+
+The generated solution still only needs nuget.org: the factory is only referenced by the workflow's `uses:` lines.
+See the factory's [delivery pipeline](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md)
+for what each workflow does and how to set up a host.
+
+`/health` includes the database check (`DatabaseHealthCheck`), so the deployment waits until the app can reach
+both databases.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment

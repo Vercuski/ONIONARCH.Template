@@ -8,6 +8,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The database health check behind /health. -->
+    <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks" />
     <!--#if (HasDapper) -->
     <PackageReference Include="Dapper" />
     <!--#endif -->

@@ -107,7 +107,8 @@ public static class DependencyInjection
     /// <summary>
     /// Registers every concrete <see cref="IHealthCheck"/> implementation found in this assembly,
     /// named after its type and created through <see cref="ActivatorUtilities"/> so it can take
-    /// constructor dependencies.
+    /// constructor dependencies. Add a class here to report another dependency on <c>/health</c>;
+    /// the database check is registered by the Persistence layer.
     /// </summary>
     /// <param name="builder">The host builder to register services with.</param>
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>

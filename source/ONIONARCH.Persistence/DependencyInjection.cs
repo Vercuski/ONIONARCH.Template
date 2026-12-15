@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 //#if (HasEfCore)
 using ONIONARCH.Application.Abstractions;
@@ -24,6 +26,7 @@ using ONIONARCH.Persistence.ConnectionFactory;
 //#if (HasEfCore)
 using ONIONARCH.Persistence.Contexts;
 //#endif
+using ONIONARCH.Persistence.HealthChecks;
 using ONIONARCH.Persistence.Options;
 //#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
@@ -40,8 +43,8 @@ namespace ONIONARCH.Persistence;
 /// <summary>
 /// Composition-root extensions that register the Persistence layer: configuration options,
 /// the database provider for each side of the CQRS split (resolved from the providers the host
-/// registers in a <see cref="DatabaseProviderRegistry"/>), and both the Dapper and EF Core
-/// implementations of the Application-layer persistence ports.
+/// registers in a <see cref="DatabaseProviderRegistry"/>), both the Dapper and EF Core
+/// implementations of the Application-layer persistence ports, and the database health check.
 /// </summary>
 public static class DependencyInjection
 {
@@ -122,7 +125,39 @@ public static class DependencyInjection
         builder.AddEFCorePersistenceRegistrations(queryDatabaseProvider, commandDatabaseProvider);
 //#endif
 //#endif
+        builder.AddDatabaseHealthCheckRegistration(queryDatabaseProvider, commandDatabaseProvider);
 
+        return builder;
+    }
+
+    /// <summary>
+    /// Adds <see cref="DatabaseHealthCheck"/>, which <c>/health</c> reports: healthy only when both
+    /// databases answer, within <see cref="DatabaseHealthCheck.Timeout"/>.
+    /// </summary>
+    /// <param name="builder">The host builder to register services with.</param>
+    /// <param name="queryDatabaseProvider">The provider for the query database.</param>
+    /// <param name="commandDatabaseProvider">The provider for the command database.</param>
+    /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
+    private static IHostApplicationBuilder AddDatabaseHealthCheckRegistration(
+        this IHostApplicationBuilder builder,
+        IDatabaseProvider queryDatabaseProvider,
+        IDatabaseProvider commandDatabaseProvider)
+    {
+        // The health check service creates the check in a scope of its own for each run.
+        builder.Services.AddHealthChecks().Add(new HealthCheckRegistration(
+            DatabaseHealthCheck.Name,
+            services => new DatabaseHealthCheck(
+                queryDatabaseProvider,
+                commandDatabaseProvider,
+//#if (HasDapper || SharedPackages)
+                services.GetRequiredService<IOptions<ConnectionStringOptions>>(),
+//#else
+//~                services,
+//#endif
+                services.GetRequiredService<ILogger<DatabaseHealthCheck>>()),
+            failureStatus: null,
+            tags: null,
+            timeout: DatabaseHealthCheck.Timeout));
         return builder;
     }
 

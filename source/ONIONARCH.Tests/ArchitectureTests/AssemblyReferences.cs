@@ -4,7 +4,6 @@
 //#else
 using ONIONARCH.Domain.Abstractions;
 //#endif
-using ONIONARCH.Infrastructure.HealthChecks;
 //#if (!SharedPackages)
 using ONIONARCH.Persistence.Providers;
 //#endif
@@ -36,7 +35,7 @@ internal static class AssemblyReferences
     /// <summary>The ONIONARCH.Application assembly.</summary>
     internal static readonly Assembly ApplicationAssembly = typeof(ISender).Assembly;
     /// <summary>The ONIONARCH.Infrastructure assembly.</summary>
-    internal static readonly Assembly InfrastrcutureAssembly = typeof(SimpleHealthCheck).Assembly;
+    internal static readonly Assembly InfrastrcutureAssembly = typeof(ONIONARCH.Infrastructure.DependencyInjection).Assembly;
     /// <summary>The ONIONARCH.Persistence assembly.</summary>
 //#if (SharedPackages)
 //~    internal static readonly Assembly PersistenceAssembly = typeof(ONIONARCH.Persistence.DependencyInjection).Assembly;

@@ -107,6 +107,20 @@ jobs:
             options: --source-generators true --shared-packages true
           - case: gen-shared-aspire-all-on
             options: --source-generators true --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
+          - case: ci-defaults
+            options: --ci github
+          - case: ci-postgresql
+            options: --ci github --database PostgreSql
+          - case: ci-mysql-dapper
+            options: --ci github --database MySql --data-access Dapper
+          - case: ci-web-only
+            options: --ci github --api false --web true
+          - case: ci-console-only
+            options: --ci github --api false --console true
+          - case: ci-minimal
+            options: --ci github --samples false --tests false --docker false
+          - case: ci-gen-shared-aspire-all-on
+            options: --ci github --source-generators true --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -124,6 +138,13 @@ jobs:
 
       - name: Install template
         run: dotnet new install artifacts/*.nupkg
+
+      # The --ci github cases check the generated pipeline with actionlint.
+      - name: Install actionlint
+        if: contains(matrix.options, '--ci github')
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - name: Verify ${{ matrix.case }}
         # Invoked through bash so the check does not depend on the executable bit, which commits

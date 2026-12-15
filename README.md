@@ -255,11 +255,16 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased
+## v4.0.0 (2026-12-15) — major
 
-New opt-in `--ci github` option, a real database health check, and a template development fix. The health check
-changes every generated solution; `--ci none` (the default) adds nothing else.
+Adds the opt-in `--ci github` option and replaces the sample `SimpleHealthCheck` with a real database health
+check. The release is major because `ONIONARCH.Infrastructure.HealthChecks.SimpleHealthCheck`, a public type, was
+removed, and the `/health` response changed shape: its `results` entry is now `DatabaseHealthCheck`, with different
+data keys. The health check changes every generated solution; `--ci none` (the default) adds nothing else.
 
+- **Breaking:** `SimpleHealthCheck` is gone. Code that referenced it, or clients that read its entry or data from
+  `/health`, need to move to `DatabaseHealthCheck`. Because the new check reflects real database state, `/health`
+  now returns 503 whenever either database is unreachable, so check any probe or load balancer that relies on it.
 - **Template:** new `ci` option (`--ci`, `none` or `github`, default `none`). `github` adds
   `.github/workflows/pipeline.yml`, `deploy/docker-compose.yml` and `deploy/README.md`; a solution with no API or
   Web host gets the pipeline's build and tests only, and no `deploy/`. See [CI/CD pipeline](#cicd-pipeline).
@@ -273,7 +278,6 @@ changes every generated solution; `--ci none` (the default) adds nothing else.
 - **Template development:** `verify-template.sh` also checks the generated pipeline with actionlint (that it calls
   only the factory's workflows, at one release, and waits for a health path the app maps) and runs
   `docker compose config` on the compose file; the `Template` workflow adds seven `--ci github` combinations.
-
 - **Template development:** `verify-template.sh` no longer reports false failures under `set -o pipefail`.
   Piping a large build log into `grep -q` could make `echo` fail with SIGPIPE once `grep` found its match, so the
   zero-warnings check and the analyzer check (e.g. "did not report VBB1007") could fail even when the expected

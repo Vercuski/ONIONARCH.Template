@@ -255,7 +255,16 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## v3.3.0 (unreleased) — minor
+## Unreleased
+
+Template development only. The generated solution and the version are unchanged.
+
+- **Template development:** `verify-template.sh` no longer reports false failures under `set -o pipefail`.
+  Piping a large build log into `grep -q` could make `echo` fail with SIGPIPE once `grep` found its match, so the
+  zero-warnings check and the analyzer check (e.g. "did not report VBB1007") could fail even when the expected
+  line was present. Both now pass the log to `grep` as a here-string.
+
+## v3.3.0 (2026-12-15) — minor
 
 Adds the opt-in `--source-generators` option. It is off by default, and with it off the generated output is the
 same as v3.2.0. No existing template option, public type, HTTP contract, or configuration key was removed or

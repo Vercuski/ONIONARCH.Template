@@ -40,10 +40,8 @@ volume. With both `--api` and `--web`, only the API is deployed: add a second se
 need it. `DEPLOY_ENV_FILE` can also set `DB_NAME` (default `app`) and `API_PORT` (change `health-url` in the
 pipeline with it). The database password ends up in the connection string, so do not use `;` in it.
 
-The deployment waits for `/health` to answer 2xx. If it does not within the `health-timeout`, the previous
-deployment is started again and the job fails. **Replace `SimpleHealthCheck` first**: it is a demonstration that
-reports a random status, so the deployment only proves that the app answers. A check that opens a database
-connection makes `/health` mean something. The database's schema is not
+The deployment waits for `/health`, which includes the database check, to answer 2xx. If it does not within the
+`health-timeout`, the previous deployment is started again and the job fails. The database's schema is not
 created or migrated by the deployment: apply your migrations before deploying a version that needs them.
 
 To use a database you already run, remove the `db` services and the `depends_on` from the compose file, replace

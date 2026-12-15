@@ -30,13 +30,12 @@ var queryDatabase = string.Equals(queryPlatform, commandPlatform, StringComparis
     ? commandDatabase
     : databases[queryPlatform]();
 
-// Web hosts are checked on /alive rather than /health, because the sample SimpleHealthCheck behind
-// /health reports a random status. Switch to /health once it is replaced with a real check.
+// Web hosts are checked on /health, which includes the database check (see DatabaseHealthCheck).
 //#if (HasApi)
-AddHost("api", "ONIONARCH.Presentation.API").WithHttpHealthCheck("/alive");
+AddHost("api", "ONIONARCH.Presentation.API").WithHttpHealthCheck("/health");
 //#endif
 //#if (HasWeb)
-AddHost("web", "ONIONARCH.Presentation.Web").WithHttpHealthCheck("/alive");
+AddHost("web", "ONIONARCH.Presentation.Web").WithHttpHealthCheck("/health");
 //#endif
 //#if (HasConsole)
 AddHost("console", "ONIONARCH.Presentation.Console");

@@ -12,8 +12,8 @@ namespace ONIONARCH.Tests.InfrastructureTests;
 /// Boots the real ONIONARCH.Presentation.API host in-memory (via WebApplicationFactory) and
 /// exercises it through an actual HttpClient, so this verifies the real Program.cs wiring —
 /// including middleware order — rather than just the CorrelationIdMiddleware class in isolation.
-/// Uses the /health endpoint specifically because it never touches the database, so this test
-/// has no dependency on a real SQL Server/PostgreSQL/MySQL instance being reachable.
+/// Uses the /health endpoint, which answers (503, with its body) when no database is reachable, so
+/// this test has no dependency on a real SQL Server/PostgreSQL/MySQL instance.
 /// </summary>
 [TestFixture]
 public class CorrelationIdIntegrationTests

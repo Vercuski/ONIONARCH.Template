@@ -31,7 +31,11 @@ public class HealthCheckConfiguration
     ///   "version": "1.4.1-alpha.0.3",
     ///   "informationalVersion": "1.4.1-alpha.0.3+2057147a6910abdd18c2360adb13dea4c2cb3df6",
     ///   "results": {
-    ///     "SimpleHealthCheck": { "status": "Healthy", "description": "Value was 3", "data": { "Value": 3 } }
+    ///     "DatabaseHealthCheck": {
+    ///       "status": "Healthy",
+    ///       "description": "Both databases are reachable.",
+    ///       "data": { "commandEngine": "MSSQL", "commandDatabase": "Reachable", "queryEngine": "MSSQL", "queryDatabase": "Reachable" }
+    ///     }
     ///   }
     /// }
     /// </code>

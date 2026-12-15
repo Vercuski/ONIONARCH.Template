@@ -257,12 +257,19 @@ classification for each automated release.
 
 ## Unreleased
 
-New opt-in `--ci github` option, and a template development fix. With `--ci none` (the default) the generated
-output is the same as with v3.3.0 (apart from the GUIDs, secrets IDs and ports every generation gets).
+New opt-in `--ci github` option, a real database health check, and a template development fix. The health check
+changes every generated solution; `--ci none` (the default) adds nothing else.
 
 - **Template:** new `ci` option (`--ci`, `none` or `github`, default `none`). `github` adds
   `.github/workflows/pipeline.yml`, `deploy/docker-compose.yml` and `deploy/README.md`; a solution with no API or
   Web host gets the pipeline's build and tests only, and no `deploy/`. See [CI/CD pipeline](#cicd-pipeline).
+- **Health check:** `/health` now reports `DatabaseHealthCheck`, which is healthy only when both the query and the
+  command database answer (`SELECT 1` over each side's own provider, or EF Core's `CanConnectAsync` in an
+  EF Core-only solution without the shared packages), within 5 seconds. Its data names each side's platform and
+  state; connection errors are logged, not returned. It replaces the sample `SimpleHealthCheck`, which reported a
+  random status, so this changes every generated solution: `/health` answers 503 while a database is unreachable,
+  and the Aspire AppHost now waits on `/health` instead of `/alive`. The check lives in the Persistence layer, which
+  now references Microsoft.Extensions.Diagnostics.HealthChecks.
 - **Template development:** `verify-template.sh` also checks the generated pipeline with actionlint (that it calls
   only the factory's workflows, at one release, and waits for a health path the app maps) and runs
   `docker compose config` on the compose file; the `Template` workflow adds seven `--ci github` combinations.
@@ -551,8 +558,8 @@ The database starts empty: create the tables yourself, for example with EF Core 
 password are generated; copy the connection string from a host's environment variables in the dashboard
 (`ConnectionStrings__CommandDbConnection`).
 
-The AppHost checks the web hosts on `/alive`, because the sample `SimpleHealthCheck` behind `/health` reports a
-random status. Switch to `/health` in `AppHost.cs` once you have replaced that check.
+The AppHost checks the web hosts on `/health`, which includes the database check, so a host counts as started
+only once it can reach both databases.
 
 ## Shared packages
 By default a generated solution contains all of its code. With `--shared-packages true` the cross-cutting code
@@ -613,8 +620,8 @@ The generated solution still only needs nuget.org: the factory is only reference
 See the factory's [delivery pipeline](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/delivery-pipeline.md)
 for what each workflow does and how to set up a host.
 
-The template's `/health` runs `SimpleHealthCheck`, a demonstration that reports a random status. Replace it with a
-real check (for example one that opens a database connection) before relying on the deployment's health wait.
+`/health` includes the database check (`DatabaseHealthCheck`), so the deployment waits until the app can reach
+both databases.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment

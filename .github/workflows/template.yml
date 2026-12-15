@@ -81,6 +81,16 @@ jobs:
           - case: all-on
             options: --web true --console true --database All --quality-tooling true --aspire true
             reference: 'true'
+          - case: shared-defaults
+            options: --shared-packages true
+          - case: shared-dapper-mysql-web
+            options: --shared-packages true --data-access Dapper --database MySql --web true
+          - case: shared-efcore-postgres-console
+            options: --shared-packages true --data-access EfCore --database PostgreSql --api false --console true
+          - case: shared-minimal-dapper
+            options: --shared-packages true --data-access Dapper --samples false --tests false --docker false
+          - case: shared-aspire-all-on
+            options: --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
     steps:
       - name: Checkout
         uses: actions/checkout@v7

@@ -1,7 +1,13 @@
 ﻿using ONIONARCH.Application.Abstractions;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Domain;
+//#else
 using ONIONARCH.Domain.Abstractions;
+//#endif
 using ONIONARCH.Infrastructure.HealthChecks;
+//#if (!SharedPackages)
 using ONIONARCH.Persistence.Providers;
+//#endif
 //#if (HasMySql)
 using MySqlRegistration = ONIONARCH.Persistence.MySql.DependencyInjection;
 //#endif
@@ -32,7 +38,11 @@ internal static class AssemblyReferences
     /// <summary>The ONIONARCH.Infrastructure assembly.</summary>
     internal static readonly Assembly InfrastrcutureAssembly = typeof(SimpleHealthCheck).Assembly;
     /// <summary>The ONIONARCH.Persistence assembly.</summary>
+//#if (SharedPackages)
+//~    internal static readonly Assembly PersistenceAssembly = typeof(ONIONARCH.Persistence.DependencyInjection).Assembly;
+//#else
     internal static readonly Assembly PersistenceAssembly = typeof(DatabaseProviderRegistry).Assembly;
+//#endif
 //#if (HasSqlServer)
     /// <summary>The ONIONARCH.Persistence.SqlServer assembly.</summary>
     internal static readonly Assembly SqlServerPersistenceAssembly = typeof(SqlServerRegistration).Assembly;

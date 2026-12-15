@@ -2,7 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using ONIONARCH.Application.Abstractions.Context;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Domain;
+//#else
 using ONIONARCH.Domain.Abstractions;
+//#endif
 using ONIONARCH.Persistence.Contexts;
 using ONIONARCH.Persistence.Providers;
 using System.Linq.Expressions;
@@ -30,7 +34,11 @@ namespace ONIONARCH.Persistence.Bulk;
 /// </remarks>
 /// <param name="context">The scoped command context.</param>
 /// <param name="databaseProvider">The provider for the command database.</param>
+//#if (SharedPackages)
+//~internal sealed class EfCoreBulkCommandDbContext(CommandDbContext context, IEfCoreDatabaseProvider databaseProvider)
+//#else
 internal sealed class EfCoreBulkCommandDbContext(CommandDbContext context, IDatabaseProvider databaseProvider)
+//#endif
     : IBulkCommandDbContext
 {
     /// <inheritdoc />

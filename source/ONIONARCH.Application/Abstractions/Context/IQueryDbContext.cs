@@ -1,4 +1,8 @@
-﻿using ONIONARCH.Domain.Abstractions;
+﻿//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Domain;
+//#else
+using ONIONARCH.Domain.Abstractions;
+//#endif
 
 namespace ONIONARCH.Application.Abstractions.Context;
 

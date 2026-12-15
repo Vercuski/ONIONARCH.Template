@@ -2,8 +2,17 @@ using Dapper;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Options;
 using ONIONARCH.Domain.Entities;
+//#if (SharedPackages)
+//~using Microsoft.Extensions.Configuration;
+//~using Microsoft.Extensions.DependencyInjection;
+//#else
 using ONIONARCH.Persistence.ConnectionFactory;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
 using ONIONARCH.Persistence.Options;
+//#endif
 using ONIONARCH.Persistence.Repositories;
 using ONIONARCH.Tests.TestSupport;
 
@@ -38,6 +47,22 @@ public class SampleEntityDapperRepositoryTests
             "CREATE TABLE SampleTable (SampleId INTEGER PRIMARY KEY, SampleString TEXT NOT NULL, " +
             "SampleBoolean INTEGER NOT NULL, SampleInt INTEGER NOT NULL, SampleDecimal NUMERIC NOT NULL)");
 
+//#if (SharedPackages)
+//~        // The connection factories are internal to Vercuski.BuildingBlocks.Data, so build them the way a host does.
+//~        var services = new ServiceCollection()
+//~            .AddReadWriteDatabase(
+//~                new ConfigurationBuilder()
+//~                    .AddInMemoryCollection(new Dictionary<string, string?>
+//~                    {
+//~                        ["ConnectionStrings:QueryDbConnection"] = connectionString,
+//~                        ["ConnectionStrings:CommandDbConnection"] = connectionString
+//~                    })
+//~                    .Build(),
+//~                new SqliteTestDatabaseProvider())
+//~            .BuildServiceProvider();
+//~        commandRepository = new SampleEntityDapperCommandRepository(services.GetRequiredService<IDbWriteConnectionFactory>());
+//~        queryRepository = new SampleEntityDapperQueryRepository(services.GetRequiredService<IDbReadOnlyConnectionFactory>());
+//#else
         var options = Options.Create(new ConnectionStringOptions
         {
             QueryDbConnection = connectionString,
@@ -46,6 +71,7 @@ public class SampleEntityDapperRepositoryTests
         var provider = new SqliteTestDatabaseProvider();
         commandRepository = new SampleEntityDapperCommandRepository(new DbWriteConnectionFactory(options, provider));
         queryRepository = new SampleEntityDapperQueryRepository(new DbReadOnlyConnectionFactory(options, provider));
+//#endif
     }
 
     /// <summary>Disposes the in-memory database.</summary>

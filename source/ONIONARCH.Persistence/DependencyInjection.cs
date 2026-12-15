@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 //#if (HasEfCore)
 using ONIONARCH.Application.Abstractions;
 //#endif
-//#if (HasDapper)
+//#if (HasDapper && !SharedPackages)
 using ONIONARCH.Application.Abstractions.ConnectionFactory;
 //#endif
 //#if (HasEfCore)
@@ -18,16 +18,21 @@ using ONIONARCH.Domain.Abstractions;
 //#if (HasEfCore)
 using ONIONARCH.Persistence.Bulk;
 //#endif
-//#if (HasDapper)
+//#if (HasDapper && !SharedPackages)
 using ONIONARCH.Persistence.ConnectionFactory;
 //#endif
 //#if (HasEfCore)
 using ONIONARCH.Persistence.Contexts;
 //#endif
 using ONIONARCH.Persistence.Options;
+//#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
+//#endif
 //#if (HasDapper && IncludeSamples)
 using ONIONARCH.Persistence.Repositories;
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
 //#endif
 
 namespace ONIONARCH.Persistence;
@@ -75,7 +80,11 @@ public static class DependencyInjection
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
     private static IHostApplicationBuilder AddOptionsRegistration(this IHostApplicationBuilder builder)
     {
+//#if (SharedPackages)
+//~        builder.Services.Configure<ConnectionStringOptions>(builder.Configuration.GetSection(ConnectionStringOptions.SectionName));
+//#else
         builder.Services.Configure<ConnectionStringOptions>(GetSection<ConnectionStringOptions>(builder.Configuration));
+//#endif
         builder.Services.Configure<DatabasePlatformOptions>(GetSection<DatabasePlatformOptions>(builder.Configuration));
         return builder;
     }
@@ -105,7 +114,13 @@ public static class DependencyInjection
         builder.AddDapperPersistenceRegistrations(queryDatabaseProvider, commandDatabaseProvider);
 //#endif
 //#if (HasEfCore)
+//#if (SharedPackages)
+//~        builder.AddEFCorePersistenceRegistrations(
+//~            AsEfCoreProvider(queryDatabaseProvider, "Query"),
+//~            AsEfCoreProvider(commandDatabaseProvider, "Command"));
+//#else
         builder.AddEFCorePersistenceRegistrations(queryDatabaseProvider, commandDatabaseProvider);
+//#endif
 //#endif
 
         return builder;
@@ -149,6 +164,11 @@ public static class DependencyInjection
         IDatabaseProvider queryDatabaseProvider,
         IDatabaseProvider commandDatabaseProvider)
     {
+//#if (SharedPackages)
+//~        // The connection strings (validated when the host starts) and the read and write
+//~        // connection factories, from Vercuski.BuildingBlocks.Data.
+//~        builder.Services.AddReadWriteDatabase(builder.Configuration, queryDatabaseProvider, commandDatabaseProvider);
+//#else
         builder.Services.AddScoped<IDbReadOnlyConnectionFactory>(sp =>
             new DbReadOnlyConnectionFactory(
                 sp.GetRequiredService<IOptions<ConnectionStringOptions>>(),
@@ -158,6 +178,7 @@ public static class DependencyInjection
             new DbWriteConnectionFactory(
                 sp.GetRequiredService<IOptions<ConnectionStringOptions>>(),
                 commandDatabaseProvider));
+//#endif
 //#if (IncludeSamples)
 
         builder.Services.AddScoped<ISampleEntityDapperQueryRepository, SampleEntityDapperQueryRepository>();
@@ -183,8 +204,13 @@ public static class DependencyInjection
     /// <returns>The same <paramref name="builder"/>, for chaining.</returns>
     private static IHostApplicationBuilder AddEFCorePersistenceRegistrations(
         this IHostApplicationBuilder builder,
+//#if (SharedPackages)
+//~        IEfCoreDatabaseProvider queryDatabaseProvider,
+//~        IEfCoreDatabaseProvider commandDatabaseProvider)
+//#else
         IDatabaseProvider queryDatabaseProvider,
         IDatabaseProvider commandDatabaseProvider)
+//#endif
     {
         builder.Services.AddDbContext<CommandDbContext>((sp, options) =>
         {
@@ -214,6 +240,23 @@ public static class DependencyInjection
 
         return builder;
     }
+//#endif
+//#if (SharedPackages && HasEfCore)
+
+//~    /// <summary>
+//~    /// Returns <paramref name="provider"/> as an EF Core provider. Each provider project in this
+//~    /// solution implements <see cref="IEfCoreDatabaseProvider"/>; the providers in the
+//~    /// Vercuski.BuildingBlocks.Data.* packages support Dapper only.
+//~    /// </summary>
+//~    /// <param name="provider">The provider registered for the platform.</param>
+//~    /// <param name="side">"Query" or "Command", for the error message.</param>
+//~    /// <returns>The provider as an <see cref="IEfCoreDatabaseProvider"/>.</returns>
+//~    /// <exception cref="NotSupportedException">The provider cannot configure EF Core.</exception>
+//~    private static IEfCoreDatabaseProvider AsEfCoreProvider(IDatabaseProvider provider, string side) =>
+//~        provider as IEfCoreDatabaseProvider
+//~        ?? throw new NotSupportedException(
+//~            $"{side} database platform '{provider.Platform}' has no EF Core support. " +
+//~            "Register it with the solution's own provider project.");
 //#endif
 
     /// <summary>

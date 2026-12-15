@@ -32,7 +32,8 @@ if grep -rnE '^[[:space:]]*(//)?#(if|else|elseif|elif|endif)\b|<!--#(if|else|els
 fi
 
 # 4. identity leaks
-if grep -rniE 'onionarch|vercuski' . ; then
+# (Vercuski.BuildingBlocks package names are expected with --shared-packages.)
+if grep -rniE 'onionarch|vercuski' . | sed -E 's/Vercuski\.BuildingBlocks//g' | grep -iE 'onionarch|vercuski' ; then
   fail "template identity leaked into generated output"
 fi
 

@@ -1,6 +1,10 @@
 ﻿using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
 
 namespace ONIONARCH.Presentation.Console;
 
@@ -10,7 +14,11 @@ namespace ONIONARCH.Presentation.Console;
 /// </summary>
 /// <param name="logger">The logger used for heartbeat entries.</param>
 /// <param name="correlationIdAccessor">The ambient correlation ID store.</param>
+//#if (SharedPackages)
+//~public class Worker(ILogger<Worker> logger, CorrelationIdAccessor correlationIdAccessor) : BackgroundService
+//#else
 public class Worker(ILogger<Worker> logger) : BackgroundService
+//#endif
 {
     /// <summary>
     /// Runs the worker loop until the host signals shutdown.
@@ -24,7 +32,11 @@ public class Worker(ILogger<Worker> logger) : BackgroundService
             // Console has no HTTP pipeline to generate one, so each unit of work gets its own ID
             // the same way CorrelationIdMiddleware does for a web request.
             var correlationId = Guid.NewGuid().ToString();
+//#if (SharedPackages)
+//~            correlationIdAccessor.Set(correlationId);
+//#else
             CorrelationIdAccessor.Set(correlationId);
+//#endif
 
             using (logger.BeginScope(new Dictionary<string, object> { ["CorrelationId"] = correlationId }))
             {

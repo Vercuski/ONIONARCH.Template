@@ -28,5 +28,10 @@
     <ProjectReference Include="..\ONIONARCH.Application\ONIONARCH.Application.csproj" />
     <ProjectReference Include="..\ONIONARCH.Domain\ONIONARCH.Domain.csproj" />
   </ItemGroup>
+  <!--#if (SharedPackages) -->
+  <ItemGroup>
+    <PackageReference Include="Vercuski.BuildingBlocks.Data" />
+  </ItemGroup>
+  <!--#endif -->
 
 </Project>

@@ -1,10 +1,21 @@
 //#if (HasEfCore)
 using Microsoft.EntityFrameworkCore;
 //#endif
+//#if (!SharedPackages || HasEfCore)
 using ONIONARCH.Persistence.Providers;
-//#if (HasDapper)
+//#endif
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#endif
+//#if (HasDapper || SharedPackages)
 using Microsoft.Data.Sqlite;
+//#endif
+//#if (SharedPackages)
+//~using System.Data.Common;
+//#else
+//#if (HasDapper)
 using System.Data;
+//#endif
 //#endif
 
 namespace ONIONARCH.Tests.TestSupport;
@@ -17,7 +28,11 @@ namespace ONIONARCH.Tests.TestSupport;
 /// <param name="platform">The platform key to register under.</param>
 /// <param name="supportsBulkOperations">The value to report for <c>SupportsBulkOperations</c>.</param>
 internal sealed class SqliteTestDatabaseProvider(string platform = SqliteTestDatabaseProvider.PlatformKey, bool supportsBulkOperations = true)
+//#if (SharedPackages && HasEfCore)
+//~    : IEfCoreDatabaseProvider
+//#else
     : IDatabaseProvider
+//#endif
 {
     /// <summary>The default platform key used in the test configuration.</summary>
     public const string PlatformKey = "SQLite";
@@ -36,10 +51,14 @@ internal sealed class SqliteTestDatabaseProvider(string platform = SqliteTestDat
         optionsBuilder.UseSqlite(connectionString);
     }
 //#endif
-//#if (HasDapper)
+//#if (HasDapper || SharedPackages)
 
     /// <inheritdoc />
+//#if (SharedPackages)
+//~    public DbConnection CreateConnection(string connectionString)
+//#else
     public IDbConnection CreateConnection(string connectionString)
+//#endif
     {
         return new SqliteConnection(connectionString);
     }

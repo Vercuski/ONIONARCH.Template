@@ -1,5 +1,9 @@
 ﻿using NetArchTest.Rules;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
 using ONIONARCH.Persistence.Providers;
+//#endif
 using System.Reflection;
 using static ONIONARCH.Tests.ArchitectureTests.AssemblyReferences;
 

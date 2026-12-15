@@ -1,5 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc.Testing;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#else
 using ONIONARCH.Infrastructure.Correlation;
+//#endif
 using ONIONARCH.Presentation.API;
 
 namespace ONIONARCH.Tests.InfrastructureTests;

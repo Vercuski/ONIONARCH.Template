@@ -1,5 +1,9 @@
 ﻿using Dapper;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.Data;
+//#else
 using ONIONARCH.Application.Abstractions.ConnectionFactory;
+//#endif
 using ONIONARCH.Application.Abstractions.Repositories;
 using ONIONARCH.Domain.Entities;
 

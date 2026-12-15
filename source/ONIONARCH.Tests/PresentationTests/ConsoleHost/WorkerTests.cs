@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Logging;
 using ONIONARCH.Presentation.Console;
+//#if (SharedPackages)
+//~using Vercuski.BuildingBlocks.AspNetCore.Correlation;
+//#endif
 using ONIONARCH.Tests.TestSupport;
 
 namespace ONIONARCH.Tests.PresentationTests.ConsoleHost;
@@ -23,7 +26,11 @@ public class WorkerTests
     public async Task Worker_Should_LogEachHeartbeat_InsideItsOwnCorrelationIdScope()
     {
         var logger = new CapturingLogger<Worker>();
+//#if (SharedPackages)
+//~        using var worker = new Worker(logger, new CorrelationIdAccessor());
+//#else
         using var worker = new Worker(logger);
+//#endif
 
         await worker.StartAsync(CancellationToken.None);
         await WaitUntil(() => logger.Entries.Count >= 2);
@@ -46,7 +53,11 @@ public class WorkerTests
     public async Task Worker_Should_NotLog_WhenInformationIsDisabled()
     {
         var logger = new CapturingLogger<Worker>(LogLevel.Warning);
+//#if (SharedPackages)
+//~        using var worker = new Worker(logger, new CorrelationIdAccessor());
+//#else
         using var worker = new Worker(logger);
+//#endif
 
         await worker.StartAsync(CancellationToken.None);
         await worker.StopAsync(CancellationToken.None);

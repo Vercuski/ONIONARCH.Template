@@ -150,6 +150,13 @@
       "displayName": "Aspire",
       "description": "Include an Aspire AppHost, which starts a database container and the hosts together with a dashboard, and a ServiceDefaults project (OpenTelemetry, service discovery, HTTP resilience). Running the AppHost needs Docker."
     },
+    "SharedPackages": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "false",
+      "displayName": "Shared packages",
+      "description": "Use the Vercuski.BuildingBlocks.* NuGet packages for correlation IDs, versioning, the health check response, the database provider registry, read and write connections and the Entity base class, instead of a copy of that code in the solution."
+    },
     "AppHostHttpsPort": {
       "type": "generated",
       "generator": "port",
@@ -430,6 +437,30 @@
             "ONIONARCH.AppHost/**",
             "ONIONARCH.ServiceDefaults/**",
             "ONIONARCH.Tests/PresentationTests/*/ServiceDefaultsTests.cs"
+          ]
+        },
+        {
+          "condition": "(SharedPackages)",
+          "exclude": [
+            "ONIONARCH.Domain/Abstractions/Entity.cs",
+            "ONIONARCH.Domain/Abstractions/IEntity.cs",
+            "ONIONARCH.Application/Abstractions/ConnectionFactory/**",
+            "ONIONARCH.Infrastructure/Correlation/**",
+            "ONIONARCH.Infrastructure/Versioning/**",
+            "ONIONARCH.Infrastructure/HealthChecks/HealthCheckConfiguration.cs",
+            "ONIONARCH.Persistence/ConnectionFactory/**",
+            "ONIONARCH.Persistence/Options/ConnectionStringOptions.cs",
+            "ONIONARCH.Persistence/Providers/IDatabaseProvider.cs",
+            "ONIONARCH.Persistence/Providers/DatabaseProviderRegistry.cs",
+            "ONIONARCH.Tests/InfrastructureTests/ApplicationVersionTests.cs",
+            "ONIONARCH.Tests/InfrastructureTests/CorrelationIdMiddlewareTests.cs",
+            "ONIONARCH.Tests/PersistenceTests/DbConnectionFactoryTests.cs"
+          ]
+        },
+        {
+          "condition": "(!SharedPackages || !HasEfCore)",
+          "exclude": [
+            "ONIONARCH.Persistence/Providers/IEfCoreDatabaseProvider.cs"
           ]
         },
         {

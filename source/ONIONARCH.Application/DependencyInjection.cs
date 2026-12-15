@@ -2,14 +2,22 @@
 using Microsoft.Extensions.Hosting;
 using ONIONARCH.Application.Abstractions;
 using ONIONARCH.Application.Behaviors;
+//#if (SourceGenerators)
+//~using Vercuski.BuildingBlocks.Generators;
+//#else
 using System.Reflection;
+//#endif
 
 namespace ONIONARCH.Application;
 
 /// <summary>
 /// Composition-root extensions that register the Application layer's services.
 /// </summary>
+//#if (SourceGenerators)
+//~public static partial class DependencyInjection
+//#else
 public static class DependencyInjection
+//#endif
 {
     /// <summary>
     /// Registers the Application layer: the <see cref="ISender"/> dispatcher, every request handler
@@ -37,15 +45,33 @@ public static class DependencyInjection
     private static IHostApplicationBuilder AddMediatorRegistration(this IHostApplicationBuilder builder)
     {
         builder.Services.AddScoped<ISender, Sender>();
+//#if (SourceGenerators)
+//~        // Every handler in this assembly, registered by code the source generator writes at compile time.
+//~        builder.Services.AddRequestHandlers();
+//#else
         // Scanning only this assembly (rather than every loaded assembly, as MediatR's
         // RegisterServicesFromAssemblies previously did) is deliberate: every handler in this
         // template lives in ONIONARCH.Application. If a future slice adds handlers in another
         // assembly, pass its Assembly alongside GetExecutingAssembly() here.
         builder.Services.AddRequestHandlers(Assembly.GetExecutingAssembly());
+//#endif
         builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         return builder;
     }
 
+//#if (SourceGenerators)
+//~    /// <summary>
+//~    /// Registers every non-abstract class in this assembly that implements a closed
+//~    /// <see cref="IRequestHandler{TRequest,TResponse}"/> against that interface. The source generator writes
+//~    /// the body at compile time, one registration per handler, so nothing is scanned at startup. A handler
+//~    /// declared as IQueryHandler&lt;,&gt;/ICommandHandler&lt;,&gt; is included because those interfaces inherit
+//~    /// IRequestHandler&lt;,&gt;. Scoped to mirror the lifetime EF Core's DbContext-backed handlers need.
+//~    /// </summary>
+//~    /// <param name="services">The service collection to register handlers with.</param>
+//~    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+//~    [RegisterImplementations(typeof(IRequestHandler<,>))]
+//~    private static partial IServiceCollection AddRequestHandlers(this IServiceCollection services);
+//#else
     /// <summary>
     /// Reflection-scans the given assembly for every non-abstract, non-interface type that
     /// implements a closed <see cref="IRequestHandler{TRequest,TResponse}"/> and registers it
@@ -75,4 +101,5 @@ public static class DependencyInjection
 
         return services;
     }
+//#endif
 }

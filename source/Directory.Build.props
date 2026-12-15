@@ -35,6 +35,12 @@
   <ItemGroup>
     <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
+  <!--#if (SourceGenerators) -->
+  <!-- Architecture rules reported as you type, in every project but the tests; configured in .editorconfig. -->
+  <ItemGroup Condition="'$(IsTestProject)' != 'true'">
+    <PackageReference Include="Vercuski.BuildingBlocks.Analyzers" PrivateAssets="all" />
+  </ItemGroup>
+  <!--#endif -->
   <!--
     MinVer warns (MINVER1001) when the solution isn't inside a git working directory, which
     TreatWarningsAsErrors would turn into a failed build. That is the normal state of a solution

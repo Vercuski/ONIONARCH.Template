@@ -79,6 +79,13 @@
         "text": "Shared packages (Vercuski.BuildingBlocks.*)"
       },
       "isVisible": true
+    },
+    {
+      "id": "SourceGenerators",
+      "name": {
+        "text": "Source generators and analyzers (Vercuski.BuildingBlocks.*)"
+      },
+      "isVisible": true
     }
   ]
 }

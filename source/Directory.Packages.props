@@ -77,6 +77,12 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
   </ItemGroup>
   <!--#endif -->
+  <!--#if (SourceGenerators) -->
+  <ItemGroup Label="Source generators and analyzers">
+    <PackageVersion Include="Vercuski.BuildingBlocks.Analyzers" Version="0.2.0" />
+    <PackageVersion Include="Vercuski.BuildingBlocks.Generators" Version="0.2.0" />
+  </ItemGroup>
+  <!--#endif -->
   <ItemGroup Label="Presentation">
     <!--#if (HasApi) -->
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />

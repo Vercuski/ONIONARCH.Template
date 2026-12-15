@@ -1,0 +1,9 @@
+# Architecture rules for the Vercuski.BuildingBlocks.Analyzers package, which reports them as you type (its
+# readme links to every rule and setting). The architecture tests check the same rules, and the ones the
+# analyzers cannot see, against the compiled assemblies.
+[*.cs]
+# Domain and Infrastructure are independent peers at the centre; each ring may use only the rings inside it.
+vbb_layers = Domain | Infrastructure > Application > Persistence > Presentation
+vbb_forbidden_namespaces = Application: Dapper | Microsoft.EntityFrameworkCore, Presentation.Controllers: Dapper
+# The defaults already match this template: sealed handlers and entities, the Handler name suffix, and command
+# and query handlers that take a command or query port.

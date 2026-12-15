@@ -7,6 +7,7 @@
 #   5. the generated .sln lists exactly the .csproj files on disk
 #   7. generated JSON parses strictly, and host database settings match the generated providers
 #   6. with every option on, the generated projects match the repo's real ONIONARCH.sln (drift guard)
+#   8. with --source-generators, the analyzers report deliberate violations of each architecture rule
 #
 # Usage: verify-template.sh <case-name> [dotnet new options...]
 #   e.g. verify-template.sh api-postgres --Database PostgreSql
@@ -104,6 +105,76 @@ if [ -d "$NAME.Tests" ]; then
   summary=$(echo "$test_log" | grep -E 'Passed!|Failed!' | sed -E 's/, Duration.*//; s/ +/ /g')
 else
   summary="(no test project)"
+fi
+
+# 8. analyzers: plant one violation of each rule in the Persistence project, build it, and require every diagnostic
+if grep -qs '^vbb_layers' .editorconfig; then
+  persistence="$NAME.Persistence/$NAME.Persistence.csproj"
+  if grep -q 'EntityFrameworkCore' "$persistence"; then forbidden="Microsoft.EntityFrameworkCore.DbContext"; else forbidden="Dapper.SqlMapper"; fi
+  violations="$NAME.Persistence/ArchitectureViolations.cs"
+  cat > "$violations" <<EOF
+// Deliberate architecture violations, written and removed by verify-template.sh.
+namespace $NAME.Domain.Leaks
+{
+    public static class Leak
+    {
+        public static object Outward($NAME.Application.Abstractions.ISender sender) => sender;
+    }
+}
+
+namespace $NAME.Application.Leaks
+{
+    using $NAME.Application.Abstractions;
+
+    public static class Uses
+    {
+        public static System.Type Forbidden() => typeof($forbidden);
+    }
+
+    public sealed record Ping : IAppRequest<int>;
+
+    public sealed record Pong : IAppRequest<int>;
+
+    public sealed record Poke : ICommandRequest<int>;
+
+    public class PingHandler : IRequestHandler<Ping, int>
+    {
+        public Task<int> Handle(Ping request, CancellationToken cancellationToken) => Task.FromResult(1);
+    }
+
+    public sealed class PongProcessor : IRequestHandler<Pong, int>
+    {
+        public Task<int> Handle(Pong request, CancellationToken cancellationToken) => Task.FromResult(2);
+    }
+
+    public sealed class PokeHandler : ICommandHandler<Poke, int>
+    {
+        public Task<int> Handle(Poke request, CancellationToken cancellationToken) => Task.FromResult(3);
+    }
+}
+
+namespace $NAME.Application.Features.First
+{
+    public sealed class Worker;
+}
+
+namespace $NAME.Application.Features.Second
+{
+    public static class Uses
+    {
+        public static object Other() => new First.Worker();
+    }
+}
+EOF
+  analyzer_log=$(dotnet build "$persistence" -c Release --no-incremental -p:TreatWarningsAsErrors=false 2>&1 || true)
+  rm -f "$violations"
+  for id in VBB1001 VBB1002 VBB1003 VBB1004 VBB1006 VBB1007; do
+    echo "$analyzer_log" | grep -qE "ArchitectureViolations\.cs\([0-9]+,[0-9]+\): warning $id" \
+      || { echo "$analyzer_log" | grep -E 'VBB|error' | sort -u | head -20; fail "analyzers did not report $id for its deliberate violation"; }
+  done
+  unexpected=$(echo "$analyzer_log" | grep -E 'warning VBB[0-9]{4}' | grep -v 'ArchitectureViolations\.cs' | sort -u || true)
+  [ -z "$unexpected" ] || { echo "$unexpected"; fail "analyzers reported violations in the generated code itself"; }
+  summary="$summary; analyzers reported all 6 planted violations"
 fi
 
 echo "PASS [$CASE] $(echo "$sln_projects" | wc -l | tr -d ' ') projects; $summary"

@@ -44,6 +44,10 @@
     "SharedPackages": {
       "longName": "shared-packages",
       "shortName": ""
+    },
+    "SourceGenerators": {
+      "longName": "source-generators",
+      "shortName": ""
     }
   }
 }

@@ -1,4 +1,42 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿//#if (SourceGenerators)
+//~using ONIONARCH.Application.Abstractions;
+//~using Vercuski.BuildingBlocks.Generators;
+
+//~namespace ONIONARCH.Application;
+
+//~/// <summary>
+//~/// In-process replacement for MediatR's Mediator class, dispatching through a table that the
+//~/// Vercuski.BuildingBlocks.Generators source generator writes at compile time: one route per request type
+//~/// with a handler in this assembly, so there is no MakeGenericType, no <see langword="dynamic"/> and nothing
+//~/// for trimming or native AOT to lose. Each route resolves the request's
+//~/// <see cref="IRequestHandler{TRequest,TResponse}"/>, then threads the call through every registered
+//~/// <see cref="IPipelineBehavior{TRequest,TResponse}"/> in registration order (outermost first), mirroring
+//~/// the behavior chain MediatR's AddOpenBehavior used to build.
+//~/// </summary>
+//~/// <param name="provider">The scoped service provider used to resolve handlers and behaviors.</param>
+//~internal sealed partial class Sender(IServiceProvider provider) : ISender
+//~{
+//~    /// <inheritdoc />
+//~    public Task<TResponse> Send<TResponse>(IAppRequest<TResponse> request, CancellationToken cancellationToken = default)
+//~    {
+//~        ArgumentNullException.ThrowIfNull(request);
+//~        return Dispatch(provider, request, cancellationToken);
+//~    }
+
+//~    /// <summary>
+//~    /// Routes <paramref name="request"/> to its handler and behaviors. The generator writes the body; a request
+//~    /// type with no handler is reported at compile time (VBB0102), and sending one throws.
+//~    /// </summary>
+//~    /// <typeparam name="TResponse">The response type.</typeparam>
+//~    /// <param name="services">The service provider to resolve the handler and behaviors from.</param>
+//~    /// <param name="request">The request.</param>
+//~    /// <param name="cancellationToken">Cancels the request.</param>
+//~    /// <returns>The handler's response.</returns>
+//~    [GenerateDispatch(typeof(IRequestHandler<,>), BehaviorType = typeof(IPipelineBehavior<,>))]
+//~    private static partial Task<TResponse> Dispatch<TResponse>(IServiceProvider services, IAppRequest<TResponse> request, CancellationToken cancellationToken);
+//~}
+//#else
+using Microsoft.Extensions.DependencyInjection;
 using ONIONARCH.Application.Abstractions;
 
 namespace ONIONARCH.Application;
@@ -43,3 +81,4 @@ internal sealed class Sender(IServiceProvider provider) : ISender
         return pipeline();
     }
 }
+//#endif

@@ -255,16 +255,31 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased
+## v3.2.0 (2026-12-15) — minor
 
 Adds the opt-in `--shared-packages` option. It is off by default, and with it off the generated output is the
-same as v3.1.0.
+same as v3.1.0. No existing template option, public type, HTTP contract, or configuration key was removed or
+renamed.
 
-- **Template:** new `SharedPackages` option (`--shared-packages`, bool, default `false`). When it is on, the
-  solution references Vercuski.BuildingBlocks.Domain, AspNetCore and Data 0.1.0 and leaves out the code they
-  replace, with its unit tests. See [Shared packages](#shared-packages).
+- **Template:** new `SharedPackages` option (`--shared-packages`, bool, default `false`), also shown in Visual
+  Studio's New Project dialog. When it is on, the solution references Vercuski.BuildingBlocks.Domain, AspNetCore
+  and Data 0.1.0 and leaves out the code they replace, with its unit tests. See [Shared packages](#shared-packages).
+- **Code replaced by the packages:** `Entity`/`IEntity`; the correlation ID accessor and middleware;
+  `ApplicationVersion` and its startup log; the `/health` response writer; and `IDatabaseProvider`,
+  `DatabaseProviderRegistry`, `ConnectionStringOptions`, and the Dapper connection factories with their
+  Application-layer interfaces.
+- **Persistence:** with the option on, the provider projects stay and implement the package's
+  `IDatabaseProvider`. With EF Core, they also implement the new `IEfCoreDatabaseProvider`
+  (`Persistence/Providers`), which adds `ConfigureEfCore` and `SupportsBulkOperations`; it stays in the solution
+  because the packages contain no EF Core code.
+- **Cross-cutting:** with the option on, `CorrelationIdAccessor` is an injected service, so
+  `GlobalExceptionHandler` and the console `Worker` take it in their constructors. With Dapper, connection strings
+  are validated when the host starts.
+- **Dependencies:** the three `Vercuski.BuildingBlocks.*` packages (0.1.0) are added to
+  `Directory.Packages.props`. They are included only when `--shared-packages` is on.
 - **Template development:** `verify-template.sh` accepts the `Vercuski.BuildingBlocks` package names in generated
-  output, and the `Template` workflow runs combinations with `--shared-packages`.
+  output, and the `Template` workflow runs five more combinations with `--shared-packages`, including one with
+  every option on and `--aspire`.
 
 ## v3.1.0 (2026-12-14) — minor
 

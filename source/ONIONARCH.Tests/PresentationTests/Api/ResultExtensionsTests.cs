@@ -94,7 +94,7 @@ public class ResultExtensionsTests
 
     /// <summary>
     /// Documents current behavior: a success carrying a null value is not projected and falls through
-    /// to the error mapping. A successful result's <see cref="Result{T}.ErrorType"/> is the enum default
+    /// to the error mapping. A successful result's <see cref="P:ONIONARCH.Application.Abstractions.Result`1.ErrorType"/> is the enum default
     /// (<see cref="ResultErrorType.NotFound"/>), so it becomes 404 with no body.
     /// </summary>
     [Test]

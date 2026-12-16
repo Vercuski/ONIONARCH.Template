@@ -1,0 +1,4 @@
+# Template directives (#if, #endif) in YAML are matched as whole lines; a CR at the end of a line
+# stops the template engine matching them, so YAML keeps LF in every checkout, Windows included.
+*.yml text eol=lf
+*.yaml text eol=lf

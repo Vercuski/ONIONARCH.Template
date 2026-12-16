@@ -140,8 +140,8 @@
       "type": "parameter",
       "datatype": "bool",
       "defaultValue": "false",
-      "displayName": "SonarQube / coverage tooling",
-      "description": "Include SonarqubeAnalysis.bat and coverConfig.xml."
+      "displayName": "Coverage tooling",
+      "description": "Include coverConfig.xml, a JetBrains dotCover configuration for local coverage runs."
     },
     "IncludeAspire": {
       "type": "parameter",
@@ -477,7 +477,6 @@
         {
           "condition": "(!IncludeQualityTooling)",
           "exclude": [
-            "SonarqubeAnalysis.bat",
             "coverConfig.xml"
           ]
         },
@@ -724,6 +723,37 @@
             "trim": true,
             "wholeLine": true,
             "evaluator": "C++"
+          }
+        }
+      ]
+    },
+    "**/appsettings*.json": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [
+              "//#if"
+            ],
+            "else": [
+              "//#else"
+            ],
+            "elseif": [
+              "//#elseif"
+            ],
+            "endif": [
+              "//#endif"
+            ],
+            "trim": true,
+            "wholeLine": true,
+            "evaluator": "C++"
+          }
+        },
+        {
+          "type": "replacement",
+          "configuration": {
+            "original": "//~",
+            "replacement": ""
           }
         }
       ]

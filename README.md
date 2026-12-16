@@ -255,10 +255,11 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased — minor
+## v4.1.0 (2026-12-16) — minor
 
 Adds the opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the
-same as before.
+same as v4.0.0. The release is minor because it adds a template option and optional template content; no existing
+option, choice, public type, HTTP contract, or configuration key was removed or renamed.
 
 - **Template:** new `agents` option (`--agents`, `none`, `generic` or `claude`, default `none`). `generic` adds
   `AGENTS.md` and `.mcp.json`; `claude` also adds `CLAUDE.md` and up to four Claude Code skills. The content

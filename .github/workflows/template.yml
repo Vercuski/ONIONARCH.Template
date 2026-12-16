@@ -121,6 +121,16 @@ jobs:
             options: --ci github --samples false --tests false --docker false
           - case: ci-gen-shared-aspire-all-on
             options: --ci github --source-generators true --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
+          - case: agents-generic
+            options: --agents generic
+          - case: agents-claude
+            options: --agents claude
+          - case: agents-claude-dapper-postgres-web
+            options: --agents claude --data-access Dapper --database PostgreSql --api false --web true
+          - case: agents-claude-console-minimal-gen
+            options: --agents claude --api false --console true --samples false --tests false --source-generators true
+          - case: agents-claude-ci-gen-shared-aspire-all-on
+            options: --agents claude --ci github --source-generators true --shared-packages true --web true --console true --database All --aspire true
     steps:
       - name: Checkout
         uses: actions/checkout@v7

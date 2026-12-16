@@ -255,12 +255,35 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased — patch
+## v4.1.2 (2026-12-16) — patch
+
+Fixes the Documentation workflow on .NET 11. Generated code is unchanged apart from XML doc comments.
+
+- **Docs build:** DocFX moves from 2.80.1 to 2.82.0. The older DocFX compiles with Roslyn 5.9, older than the
+  .NET 11 SDK's 5.12, so the SDK's Razor, ASP.NET Core and validation source generators failed to load and
+  `--warningsAsErrors` failed the build. 2.82.0 ships a `net11.0` build with Roslyn 5.12. The `docs.yml` workflow
+  notes that `DOCFX_VERSION` must move with the SDK.
+- **Docs build:** the Web project is back in the API reference. It had been excluded to work around the same
+  problem, while the landing page still linked to it.
+- **Doc comments:** fixed the comments DocFX then reported. A stale `<param name="accessor">` is gone from
+  `CorrelationIdMiddleware.InvokeAsync`. In `DependencyInjection.cs` and `Worker.cs` the doc comments sit inside
+  the `--shared-packages` template blocks, so each generated variant gets a matching comment. A `<see cref>` in
+  `ResultExtensionsTests` now uses a fully qualified doc ID. No public types, signatures, HTTP contracts,
+  configuration keys or template options changed.
+
+## v4.1.1 (2026-12-16) — patch
 
 - **Connection strings:** each host's `appsettings.json` now has a default connection string for the chosen
   `--database` (PostgreSQL and MySQL ones with a `<password>` placeholder), instead of a SQL Server one for every
-  engine. `--database All` keeps SQL Server, which both sides start on.
-- **`--quality-tooling`:** its help text no longer mentions `SonarqubeAnalysis.bat`, which was removed in v3.0.3.
+  engine. `--database All` keeps SQL Server, which both sides start on. The `ConnectionStrings` section and key
+  names are unchanged; `template.json` gains a conditional operation for `**/appsettings*.json` to support this.
+- **`--quality-tooling`:** its help text and IDE label now describe what it adds (`coverConfig.xml` for dotCover)
+  and no longer mention `SonarqubeAnalysis.bat`, which was removed in v3.0.3. The stale exclude entry for that
+  file is gone too. The option's name, type and default are unchanged.
+- **Template development:** `.gitattributes` keeps `*.yml` and `*.yaml` LF in every checkout. Template directives
+  in YAML are matched as whole lines, and a trailing CR stopped the match, so installing the template from a
+  Windows CRLF checkout left a stray `#endif` in the console-only `pipeline.yml`. The committed files were
+  already LF, so only working copies change.
 
 ## v4.1.0 (2026-12-16) — minor
 

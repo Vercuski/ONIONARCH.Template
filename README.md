@@ -255,7 +255,14 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased — minor
+## Unreleased — patch
+
+- **Connection strings:** each host's `appsettings.json` now has a default connection string for the chosen
+  `--database` (PostgreSQL and MySQL ones with a `<password>` placeholder), instead of a SQL Server one for every
+  engine. `--database All` keeps SQL Server, which both sides start on.
+- **`--quality-tooling`:** its help text no longer mentions `SonarqubeAnalysis.bat`, which was removed in v3.0.3.
+
+## v4.1.0 (2026-12-16) — minor
 
 Adds the opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the
 same as before.
@@ -539,7 +546,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--api` | bool | `true` | Presentation.API host, its architecture and integration tests |
 | `--web` | bool | `false` | Presentation.Web host (Blazor + MudBlazor) |
 | `--console` | bool | `false` | Presentation.Console worker host |
-| `--database`, `-db` | `SqlServer`, `PostgreSql`, `MySql`, `All` | `SqlServer` | Provider projects, their registrations, Dockerfile lines, and the `DatabasePlatform` settings |
+| `--database`, `-db` | `SqlServer`, `PostgreSql`, `MySql`, `All` | `SqlServer` | Provider projects, their registrations, Dockerfile lines, the `DatabasePlatform` settings, and the hosts' default connection strings |
 | `--data-access`, `-da` | `EfCore`, `Dapper`, `Both` | `Both` | The EF Core path (DbContexts, unit of work), the Dapper path (connection factories, repository ports), their provider methods and packages, and the MySQL server-version setting (EF only) |
 | `--samples` | bool | `true` | The `SampleEntity` slice: entity, actions for each included path, DTOs, Dapper repositories, `SampleController` |
 | `--tests` | bool | `true` | The test project |
@@ -549,7 +556,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--source-generators` | bool | `false` | Request dispatch and handler registration written at compile time, and architecture analyzers, see [Source generators and analyzers](#source-generators-and-analyzers) |
 | `--ci` | `none`, `github` | `none` | A GitHub Actions pipeline and a Docker Compose deployment, see [CI/CD pipeline](#cicd-pipeline) |
 | `--agents` | `none`, `generic`, `claude` | `none` | Instructions for AI coding agents (`AGENTS.md`, `.mcp.json`; with `claude` also `CLAUDE.md` and skills), see [Coding agent files](#coding-agent-files) |
-| `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
+| `--quality-tooling` | bool | `false` | `coverConfig.xml`, a JetBrains dotCover configuration for local coverage runs; set its paths to your clone |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
 provider set and leaves the per-side choice to `appsettings.json`.

@@ -62,7 +62,7 @@
     {
       "id": "IncludeQualityTooling",
       "name": {
-        "text": "SonarQube and coverage tooling"
+        "text": "Coverage tooling (dotCover)"
       },
       "isVisible": true
     },

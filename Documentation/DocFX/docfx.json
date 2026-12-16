@@ -6,7 +6,7 @@
         {
           "src": "../../source",
           "files": [ "**/*.csproj" ],
-          "exclude": [ "**/bin/**", "**/obj/**", "**/ONIONARCH.Presentation.Web.csproj" ]
+          "exclude": [ "**/bin/**", "**/obj/**" ]
         }
       ],
       "dest": "api",

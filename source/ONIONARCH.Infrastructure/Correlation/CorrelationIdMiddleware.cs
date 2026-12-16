@@ -26,7 +26,6 @@ public sealed class CorrelationIdMiddleware(RequestDelegate next)
     /// inside a logging scope that carries it.
     /// </summary>
     /// <param name="context">The current HTTP context.</param>
-    /// <param name="accessor">The ambient correlation ID store (method-injected per request).</param>
     /// <param name="logger">The logger used to open the correlation ID scope.</param>
     /// <returns>A task that completes when the rest of the pipeline has finished.</returns>
     public async Task InvokeAsync(

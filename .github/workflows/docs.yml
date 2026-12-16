@@ -36,7 +36,10 @@ concurrency:
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
-  DOCFX_VERSION: 2.80.1
+  # DocFX compiles the projects with its own copy of Roslyn, which must be at least as new as the SDK's:
+  # the SDK's source generators (Razor, ASP.NET Core, validation) will not load in an older compiler, and
+  # --warningsAsErrors then fails. 2.82.0 carries Roslyn 5.12 for .NET 11; update it with the SDK.
+  DOCFX_VERSION: 2.82.0
   DOCS_REPOSITORY: Vercuski/RepoDocumentation
   DOCS_BRANCH: main
 

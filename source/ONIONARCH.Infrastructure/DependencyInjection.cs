@@ -29,16 +29,21 @@ namespace ONIONARCH.Infrastructure;
 /// </summary>
 public static class DependencyInjection
 {
+//#if (SharedPackages)
+//~    /// <summary>
+//~    /// Maps the <c>/health</c> endpoint, formatting the report with
+//~    /// <see cref="HealthCheckResponseWriter.WriteAsync"/>.
+//~    /// </summary>
+//~    /// <param name="app">The web application to configure.</param>
+//~    /// <returns>The same <paramref name="app"/>, for chaining.</returns>
+//#else
     /// <summary>
     /// Maps the <c>/health</c> endpoint, formatting the report with
-//#if (SharedPackages)
-//~    /// <see cref="HealthCheckResponseWriter.WriteAsync"/>.
-//#else
     /// <see cref="HealthCheckConfiguration.WriteResponse"/>.
-//#endif
     /// </summary>
     /// <param name="app">The web application to configure.</param>
     /// <returns>The same <paramref name="app"/>, for chaining.</returns>
+//#endif
     public static WebApplication? AddInfrastructureApplicationRegistration(this WebApplication app)
     {
         app.MapHealthChecks("/health", new HealthCheckOptions

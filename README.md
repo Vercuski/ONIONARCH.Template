@@ -255,6 +255,22 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## Unreleased — minor
+
+Adds the opt-in `--agents` option. It is off by default (`--agents none`), so a solution generated without it is the
+same as before.
+
+- **Template:** new `agents` option (`--agents`, `none`, `generic` or `claude`, default `none`). `generic` adds
+  `AGENTS.md` and `.mcp.json`; `claude` also adds `CLAUDE.md` and up to four Claude Code skills. The content
+  follows the other options: hosts, providers, data access, samples, tests, Aspire, shared packages, the analyzers'
+  rule table only with `--source-generators`, and a deployment section only with `--ci github`.
+- **Verification:** `verify-template.sh` check 10 checks, with `--agents`, that every path the agent files name
+  exists in the generated solution, each skill has valid `name` and `description` frontmatter, `CLAUDE.md` names
+  exactly the generated skills, the VBB rules appear exactly when the analyzers are on, and nothing points at the
+  factory repository; template directives are also looked for in Markdown files. The `Template` workflow adds five
+  `--agents` combinations.
+- **Docs:** README *Coding agent files* section and the `--agents` option.
+
 ## v4.0.0 (2026-12-15) — major
 
 Adds the opt-in `--ci github` option and replaces the sample `SimpleHealthCheck` with a real database health
@@ -532,6 +548,7 @@ SonarQube project key. Solution GUIDs, `UserSecretsId`s, and development ports a
 | `--shared-packages` | bool | `false` | Cross-cutting code from the Vercuski.BuildingBlocks.* NuGet packages instead of a copy, see [Shared packages](#shared-packages) |
 | `--source-generators` | bool | `false` | Request dispatch and handler registration written at compile time, and architecture analyzers, see [Source generators and analyzers](#source-generators-and-analyzers) |
 | `--ci` | `none`, `github` | `none` | A GitHub Actions pipeline and a Docker Compose deployment, see [CI/CD pipeline](#cicd-pipeline) |
+| `--agents` | `none`, `generic`, `claude` | `none` | Instructions for AI coding agents (`AGENTS.md`, `.mcp.json`; with `claude` also `CLAUDE.md` and skills), see [Coding agent files](#coding-agent-files) |
 | `--quality-tooling` | bool | `false` | `SonarqubeAnalysis.bat`, `coverConfig.xml` |
 
 If no host is selected, the API is included. `--database All` reproduces this repository's full
@@ -626,6 +643,25 @@ for what each workflow does and how to set up a host.
 
 `/health` includes the database check (`DatabaseHealthCheck`), so the deployment waits until the app can reach
 both databases.
+
+## Coding agent files
+`--agents` (`none` by default, which generates exactly what earlier versions did) adds instructions for AI coding
+agents, written for the options the solution was generated with:
+
+| Value | Adds |
+|---|---|
+| `generic` | `AGENTS.md`, which Codex, GitHub Copilot, Cursor, Claude Code and most other agents read: the build, test and run commands, the projects and their layers (only the hosts and providers generated), where a new use case, repository method or endpoint goes, naming, testing expectations (with `--tests`) and the definition of done; the VBB rule table with `--source-generators` and a deployment section with `--ci github`. And `.mcp.json`, which starts the Software Factory's MCP server on the solution folder. |
+| `claude` | The generic files, `CLAUDE.md` (which imports `AGENTS.md`) and Claude Code skills in `.claude/skills/`: `add-use-case`, `add-endpoint` (with the API host), `add-ef-migration` (with EF Core) and `fix-analyzer-findings` (with `--source-generators`). |
+
+```
+dotnet new onionarch -n Acme.Orders --agents claude --source-generators true
+```
+
+`.mcp.json` runs `dotnet tool exec Vercuski.Factory.Mcp`, the factory's MCP server, which builds and tests the
+solution and explains the architecture rules for the agent; see the factory's
+[agent layer](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/agent-layer.md). **That package is not on
+nuget.org yet:** until it is published, the agent cannot start the server and falls back to `dotnet build` and
+`dotnet test`, as `AGENTS.md` tells it to.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment

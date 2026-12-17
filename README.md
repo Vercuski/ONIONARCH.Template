@@ -255,11 +255,16 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## Unreleased — patch
+## v4.1.3 (2026-12-16) — patch
+
+A dependency fix for `--shared-packages`. A solution generated without that option is unchanged.
 
 - **Shared packages:** `--shared-packages` uses `Vercuski.BuildingBlocks.Data` 1.1.1, the release with the
   read/write health check fix. Onion registers its own database health check, so `/health` is unchanged; the other
   `Vercuski.BuildingBlocks.*` packages are unchanged too.
+- **Template development:** the Template workflow's Aspire smoke job pulls Docker Hub images through Google's
+  public mirror (`mirror.gcr.io`), so the postgres and mysql containers no longer fail on Docker Hub's anonymous
+  pull limit (429). Docker falls back to Docker Hub for anything the mirror lacks. Only that job pulls containers.
 
 ## v4.1.2 (2026-12-16) — patch
 

@@ -255,6 +255,20 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v4.1.4 (2026-12-17) — patch
+
+A docs-only change to the `--agents` output. A solution generated without `--agents` is unchanged.
+
+- **Coding agent files:** `AGENTS.md` gains an optional *Spec-driven development* section. It shows how to install
+  the [GitHub Spec Kit](https://github.com/github/spec-kit) `specify` CLI (Python 3.11+) and add the Software
+  Factory's `factory-onion` preset (v1.2.0), then run `/speckit-constitution`, whose constitution adopts `AGENTS.md`
+  as the service's rules so it stays the single source of truth. With `--agents claude` the `specify init` line
+  uses `--integration claude`; with `generic` it takes the agent as a placeholder. The section also notes that
+  Spec Kit's scripts need a real `python3` with PyYAML on the PATH, and that the Windows Store `python3` alias
+  fails with exit code 9009.
+- No public types, HTTP contracts, configuration keys or `template.json` symbols changed; the section uses the
+  existing `agents` template conditional.
+
 ## v4.1.3 (2026-12-16) — patch
 
 A dependency fix for `--shared-packages`. A solution generated without that option is unchanged.
@@ -703,6 +717,9 @@ solution and explains the architecture rules for the agent; see the factory's
 [agent layer](https://github.com/Vercuski/SoftwareFactory/blob/main/docs/agent-layer.md). **That package is not on
 nuget.org yet:** until it is published, the agent cannot start the server and falls back to `dotnet build` and
 `dotnet test`, as `AGENTS.md` tells it to.
+
+`AGENTS.md` also has an optional section on planning larger features with
+[GitHub Spec Kit](https://github.com/github/spec-kit) and the factory's `factory-onion` preset.
 
 ## Authoring rules
 - The repository stays the reference implementation: every template directive is a comment

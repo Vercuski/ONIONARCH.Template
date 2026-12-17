@@ -196,5 +196,17 @@ jobs:
       - name: Install Aspire CLI
         run: dotnet tool install --global Aspire.Cli --version 17.0.1
 
+      # Docker Hub's anonymous pull limit (429 Too Many Requests) can fail a busy matrix. Point the
+      # daemon at Google's public Docker Hub mirror; Docker falls back to Docker Hub for anything the
+      # mirror lacks. Covers the containers Aspire starts (postgres, mysql); SQL Server comes from
+      # mcr.microsoft.com. Only this job pulls containers: the tests and verify-template.sh do not.
+      - name: Use mirror.gcr.io for Docker Hub pulls
+        run: |
+          config=/etc/docker/daemon.json
+          current=$(sudo cat "$config" 2>/dev/null || echo '{}')
+          jq '. + {"registry-mirrors": ["https://mirror.gcr.io"]}' <<<"$current" | sudo tee "$config" >/dev/null
+          sudo systemctl restart docker
+          docker info --format '{{json .RegistryConfig.Mirrors}}'
+
       - name: Start ${{ matrix.case }}
         run: bash template/smoke-aspire.sh ${{ matrix.case }} ${{ matrix.options }}

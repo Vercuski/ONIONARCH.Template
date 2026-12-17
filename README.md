@@ -255,6 +255,12 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## Unreleased — patch
+
+- **Shared packages:** `--shared-packages` uses `Vercuski.BuildingBlocks.Data` 1.1.1, the release with the
+  read/write health check fix. Onion registers its own database health check, so `/health` is unchanged; the other
+  `Vercuski.BuildingBlocks.*` packages are unchanged too.
+
 ## v4.1.2 (2026-12-16) — patch
 
 Fixes the Documentation workflow on .NET 11. Generated code is unchanged apart from XML doc comments.

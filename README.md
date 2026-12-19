@@ -255,7 +255,7 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## v4.2.0 (unreleased) — minor
+## v4.2.0 (2026-12-18) — minor
 
 New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v4.1.4.
 

@@ -255,6 +255,18 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v4.3.0 (unreleased) — minor
+
+The `--ci github` pipeline pins factory release `v1.2.5` instead of `v1.0.0`. Template options are unchanged, and a
+solution generated without `--ci github` is the same as with v4.2.1.
+
+- **`pipeline.yml`**: every `uses:` line pins `v1.2.5`. In that release `container.yml` gains an `attest` input
+  (default `auto`) that leaves out the build provenance and SBOM attestations, with a notice, in a private
+  repository owned by a user account. GitHub cannot store attestations there, and the push job used to fail with
+  "Feature not available for user-owned private repositories" after the image was pushed, which skipped the
+  deployments. Public repositories and organizations on GitHub Enterprise Cloud still get both attestations.
+- **`deploy/README.md`** mentions it.
+
 ## v4.2.1 (2026-12-19) — patch
 
 The `--ci github` pipeline builds the image (of the API, or of the Web host when there is no API) on Microsoft's
@@ -714,7 +726,7 @@ GitHub Actions workflows:
   CodeQL, and builds an image of the API (or of the Web host when there is no API; a console-only solution gets the build and tests only) with `dotnet publish -t:PublishContainer`, with an SBOM and a Trivy
   scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
   it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
-  `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+  `uses:` line pins the same factory release (`v1.2.5`), as the comment at the top of the file says.
 
   The image is built on Microsoft's chiseled image (`aspnet:11.0-resolute-chiseled-extra`, the `container-family`
   line in `pipeline.yml`): only what .NET needs, with ICU and time zone data, and no shell, package manager or

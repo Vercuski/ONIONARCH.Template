@@ -255,6 +255,18 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v4.2.0 (unreleased) — minor
+
+New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v4.1.4.
+
+- **`--codeql false`** (with `--ci github`) generates a pipeline whose `ci` job passes `codeql: false` to the
+  factory's CI workflow, so it does not run CodeQL. Use it for a private repository without GitHub Advanced
+  Security. With `--tests false` it sits under the same `with:` as `architecture-tests: ''`. The
+  `security-events: write` permission stays, because GitHub checks the permissions of every job in the called
+  workflow, including the skipped CodeQL job.
+- **`verify-template.sh` check 9** also checks that CodeQL is on by default and off with `--codeql false`. The
+  `Template` workflow adds two `--ci github --codeql false` cases, one of them with `--tests false`.
+
 ## v4.1.4 (2026-12-17) — patch
 
 A docs-only change to the `--agents` output. A solution generated without `--agents` is unchanged.
@@ -687,6 +699,11 @@ GitHub Actions workflows:
   scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
   it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
   `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+
+  `--codeql false` leaves CodeQL out (it sets `codeql: false` on the `ci` job). CodeQL is free for public
+  repositories, but a private repository needs GitHub Advanced Security, without which the scan fails. `--codeql`
+  is `true` by default and only matters with `--ci github`; for example
+  `dotnet new onionarch -n Acme.Orders --ci github --codeql false`.
 - **`deploy/docker-compose.yml`**: the app on port 8080 with its database (SQL Server, PostgreSQL or MySQL, whichever was generated; SQL Server with `--database All`) in a Docker volume. The
   deployment copies it to a Docker host over SSH, waits for `/health`, and starts the previous version again if it
   does not become healthy.

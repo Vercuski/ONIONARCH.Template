@@ -255,6 +255,22 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v4.3.0 (unreleased) — minor
+
+The `--ci github` pipeline builds the image (of the API, or of the Web host when there is no API) on Microsoft's
+chiseled base image. Template options are unchanged, and a solution generated without `--ci github` is the same as
+with v4.2.0.
+
+- **`pipeline.yml`**: the `container` job passes `container-family: resolute-chiseled-extra`, so the image is built
+  on `mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled-extra` instead of `aspnet:11.0`. The full image's
+  Ubuntu packages and tools (`passwd`, `login.defs`, `pebble`) made Trivy fail the build with HIGH findings that
+  have nothing to do with the app; the chiseled image has none of them. It keeps ICU and time zone data, and is
+  about 140 MB smaller. It has no shell, so `docker exec ... sh` does not work; remove the line to go back. A
+  console-only solution builds no image and is unchanged.
+- **`deploy/README.md`** explains the image and how to switch back.
+- **`verify-template.sh` check 9** checks the `container-family` line.
+- The Dockerfiles, which are only for local builds, still use the full image.
+
 ## v4.2.0 (2026-12-18) — minor
 
 New `--codeql` option. It is `true` by default, so a solution generated without it is the same as with v4.1.4.
@@ -699,6 +715,11 @@ GitHub Actions workflows:
   scan. A push to `main` also pushes the image to GitHub Container Registry with provenance attestations and deploys
   it to **staging**; a `v*` tag deploys to staging and then, once a reviewer approves, to **production**. Every
   `uses:` line pins the same factory release (`v1.0.0`), as the comment at the top of the file says.
+
+  The image is built on Microsoft's chiseled image (`aspnet:11.0-resolute-chiseled-extra`, the `container-family`
+  line in `pipeline.yml`): only what .NET needs, with ICU and time zone data, and no shell, package manager or
+  system tools, so the Trivy scan has far less to flag than on the full `aspnet:11.0` image and the image is about
+  140 MB smaller. `docker exec ... sh` does not work in it; remove the line to build on the full image.
 
   `--codeql false` leaves CodeQL out (it sets `codeql: false` on the `ci` job). CodeQL is free for public
   repositories, but a private repository needs GitHub Advanced Security, without which the scan fails. `--codeql`

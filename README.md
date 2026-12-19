@@ -255,7 +255,7 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## v4.3.0 (unreleased) — minor
+## v4.2.1 (2026-12-19) — patch
 
 The `--ci github` pipeline builds the image (of the API, or of the Web host when there is no API) on Microsoft's
 chiseled base image. Template options are unchanged, and a solution generated without `--ci github` is the same as

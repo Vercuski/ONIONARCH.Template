@@ -119,6 +119,10 @@ jobs:
             options: --ci github --api false --console true
           - case: ci-minimal
             options: --ci github --samples false --tests false --docker false
+          - case: ci-no-codeql
+            options: --ci github --codeql false --database PostgreSql
+          - case: ci-minimal-no-codeql
+            options: --ci github --codeql false --samples false --tests false --docker false
           - case: ci-gen-shared-aspire-all-on
             options: --ci github --source-generators true --shared-packages true --web true --console true --database All --quality-tooling true --aspire true
           - case: agents-generic

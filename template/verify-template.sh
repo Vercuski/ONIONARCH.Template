@@ -9,7 +9,8 @@
 #   6. with every option on, the generated projects match the repo's real ONIONARCH.sln (drift guard)
 #   8. with --source-generators, the analyzers report deliberate violations of each architecture rule
 #   9. with --ci github, the pipeline passes actionlint and pins one factory release, and the compose file is valid
-#      (needs actionlint and the docker CLI); CodeQL is on, or off with --codeql false
+#      (needs actionlint and the docker CLI); CodeQL is on, or off with --codeql false; the image builds on the
+#      chiseled base image
 #
 # Usage: verify-template.sh <case-name> [dotnet new options...]
 #   e.g. verify-template.sh api-postgres --Database PostgreSql
@@ -205,6 +206,8 @@ if [ -f "$pipeline" ]; then
   project=$(sed -nE 's/^[[:space:]]*project:[[:space:]]*//p' "$pipeline" | tr -d '\r')
   if [ -n "$project" ]; then
     [ -f "$project" ] || fail "the pipeline builds an image from $project, which was not generated"
+    grep -qE '^[[:space:]]+container-family:[[:space:]]*resolute-chiseled-extra[[:space:]]*$' "$pipeline" \
+      || fail "the pipeline's container job does not build on the chiseled image (container-family: resolute-chiseled-extra)"
     [ -f deploy/docker-compose.yml ] || fail "the pipeline deploys, but deploy/docker-compose.yml was not generated"
     health=$(sed -nE 's|^[[:space:]]*health-url:[[:space:]]*http://localhost:8080(/[^[:space:]]*).*|\1|p' "$pipeline" | sort -u | tr -d '\r')
     [ "$(echo "$health" | wc -l | tr -d ' ')" = 1 ] && [ -n "$health" ] || fail "the pipeline's health-url is not one local path: $health"

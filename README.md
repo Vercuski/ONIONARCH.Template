@@ -255,11 +255,11 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
-## v4.2.4 (2026-12-24) — patch
+## v4.2.3 (2026-12-24) — patch
 
 Solutions generated with `--aspire` build again. Template options are unchanged, and a solution generated without
-`--aspire` is the same as with v4.2.2. There is no v4.2.3 release: package 4.2.3 on NuGet is v4.2.2 with updated
-release notes.
+`--aspire` is the same as with v4.2.2. Package 4.2.3 on NuGet was packed before this fix and does not contain it: it
+is v4.2.2 with updated release notes. To get the fix from NuGet, use a package later than 4.2.3.
 
 - **Fix:** the AppHost references YamlDotNet 18.1.2. Aspire asks for 18.1.0, which NuGet now reports as vulnerable
   (GHSA-r5w3-c3gf-w53h). The audit warning failed the restore, because warnings are errors.

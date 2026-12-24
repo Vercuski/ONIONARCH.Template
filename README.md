@@ -255,6 +255,18 @@ Versions are git tags (see [Versioning](#versioning)). `v2.0.0` was the first ta
 never tagged and is summarized under 1.x. The annotated tags (`git show v2.0.1`) hold the full release
 classification for each automated release.
 
+## v4.2.4 (2026-12-24) — patch
+
+Solutions generated with `--aspire` build again. Template options are unchanged, and a solution generated without
+`--aspire` is the same as with v4.2.2. There is no v4.2.3 release: package 4.2.3 on NuGet is v4.2.2 with updated
+release notes.
+
+- **Fix:** the AppHost references YamlDotNet 18.1.2. Aspire asks for 18.1.0, which NuGet now reports as vulnerable
+  (GHSA-r5w3-c3gf-w53h). The audit warning failed the restore, because warnings are errors.
+- **Upgrading a solution generated with `--aspire`:** add `<PackageVersion Include="YamlDotNet" Version="18.1.2" />`
+  to the Aspire group in `Directory.Packages.props`, and `<PackageReference Include="YamlDotNet" />` to the AppHost
+  project.
+
 ## v4.2.2 (2026-12-19) — patch
 
 The `--ci github` pipeline pins factory release `v1.2.5` instead of `v1.0.0`. Template options are unchanged, and a
